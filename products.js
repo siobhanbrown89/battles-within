@@ -136,7 +136,7 @@ const trackSilhouettes=[
 const trackMatrix=trackSilhouettes.flatMap(s=>['Black','White'].flatMap((colour,i)=>['Original Wings','Love Wings'].map((wing,j)=>{
   const rect=s.rects[i], [x,y,w,h]=rect, half=Math.floor(w/2), base=s.id+'-'+colour.toLowerCase();
   return make(base+(s.id.startsWith('crop-')?(j?'':'-original'):(j?'-love':'')),s.name+' — '+colour+' / '+wing,'tracksuits',j?s.love:s.original,rect,
-    s.detail+' Red script B and contrasting W monogram with a gold halo on the chest and front pocket. '+(j?'The silver angel wing and crimson devil wing form the Love Wings heart silhouette on the back.':'The original separate silver angel wing and crimson devil wing sit side by side on the back.')+' Signature wings follow the outer side seams of the joggers; BATTLES WITHIN lettering remains at the cuffs.',
+    s.detail+' Discreet red script B and contrasting W monogram with a gold halo on the chest and front pocket, approximately half the size of the original concept mark. '+(j?'The silver angel wing and crimson devil wing form the Love Wings heart silhouette on the back.':'The original separate silver angel wing and crimson devil wing sit side by side on the back.')+' Signature wings follow the outer side seams of the joggers; BATTLES WITHIN lettering remains at the cuffs.',
     {colours:[colour],fit:s.fit,views:{'Front':[x,y,half,h],'Back':[x+half,y,w-half,h]},custom:true,wingChoice:true,wingDesign:wing,trackPair:base,fullCollection:false});
 })));
 window.BW_PRODUCTS=[...trackMatrix,...window.BW_PRODUCTS.filter(p=>p.category!=='tracksuits')];
@@ -167,3 +167,4 @@ for(const p of window.BW_PRODUCTS){
  if(p.colours.length>1&&!p.colourViews?.White)p.referenceColour=whiteReference.has(p.id)?'White':'Black';
  if(p.colours.length>1&&p.referenceColour)p.colours=[p.referenceColour,...p.colours.filter(c=>c!==p.referenceColour)];
 }
+

@@ -32,3 +32,8 @@
 
 
 .reference-colour{position:absolute;bottom:0;left:0;right:0;background:rgba(10,10,10,.88);color:#f5f2ee;padding:6px 8px;font-size:10px;line-height:1.35;text-align:center;letter-spacing:.01em}
+
+/* Model-led product cards: front and back in a tall, readable pair. */
+.product-media.model-media{height:auto;aspect-ratio:3/4;min-height:0;background:#1a1918;}
+.product-media.model-media .crop{width:100%;--media-h:100%;aspect-ratio:3/4}
+@media(max-width:600px){.product-media.model-media{aspect-ratio:3/4}}
