@@ -89,3 +89,55 @@
 .story-crop{aspect-ratio:3/2;}
 .story-crop img{width:100%;left:0;top:0;}
 @media(max-width:750px){.collection-door-copy{min-height:112px;align-items:flex-start}}
+
+/* Launch register updates */
+.collection-home-intro .word-black{color:#000;-webkit-text-stroke:1px #fff;paint-order:stroke fill}
+.collection-home-intro .word-white{color:#fff}
+.header nav{gap:clamp(8px,1.3vw,21px);white-space:nowrap;overflow:auto;scrollbar-width:thin}
+.header nav a:last-child{display:block}
+.products{display:block}
+.product-section{margin:0 0 36px}
+.category-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 16px;background:#222;border-left:3px solid var(--red);margin:10px 0 18px}
+.category-banner h3{font:normal clamp(19px,2.3vw,28px)/1.15 var(--display)}
+.category-banner span{font-size:11px;color:#ccc;text-align:right}
+.category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:25px 16px}
+.track-pair{display:flex;flex-direction:column;gap:22px;min-width:0}
+.product-price,.detail-price{color:#f5f2ee;font-weight:600;margin-top:7px;font-size:13px}
+.detail-price{font-size:21px;margin:0 0 14px}
+.product-launch{font-size:11px;color:#bbb;margin-top:5px}
+.product-launch.launch-first{color:#f57f86}
+.product-media.model-media{aspect-ratio:3/4;display:flex;align-items:center;justify-content:center}
+.product-media.model-media .crop{width:min(100%,calc(100% * var(--ratio) / .75));max-height:100%}
+.product-media.model-media:has(.character-pair){aspect-ratio:3/4}
+.planned-title{font-family:var(--display);font-size:21px;margin:24px 0 12px;color:#ddd}
+.planned-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.planned-product{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px;background:#191919;border:1px solid #393939;text-align:left;font-size:13px;color:var(--ink)}
+.planned-product:hover{border-color:var(--red)}
+.planned-product small{display:block;color:#aaa;font-size:11px;margin-top:4px}
+.planned-product>span:last-child{text-align:right;flex-shrink:0}
+.pending-image{min-height:180px;background:#1a1918;color:#aaa;display:grid;place-items:center;text-align:center;padding:30px;font-size:13px}
+.detail-guides{border-top:1px solid #444;margin-top:25px}
+.detail-guides details{border-bottom:1px solid #444;padding:12px 0}
+.detail-guides summary{font-size:13px;cursor:pointer;font-weight:bold}
+.detail-guides p,.detail-guides a{color:#ccc;font-size:12px;margin:10px 0}
+.detail-guides a{text-decoration:underline}
+.quantity-label{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin:0 0 14px}
+.quantity-label input{width:75px;background:#202020;color:#fff;border:1px solid #555;padding:8px}
+.about-page{align-items:start}
+.about-page .story-art{position:sticky;top:18px;min-height:0}
+.about-page .story-copy{padding:clamp(25px,4.5vw,68px) 8%}
+.about-page .story-copy p{max-width:680px;line-height:1.68}
+.story-lead{font-size:18px!important;color:#f5f2ee!important}
+.founder-signature{font-family:var(--display);font-size:24px!important;color:#fff!important}
+.founder-signature span{font-family:var(--font);font-size:12px;color:#aaa}
+.red{color:var(--red)}
+.movement-page{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid #333;align-items:center;background:#171717}
+.movement-content{padding:clamp(26px,6vw,90px)}
+.movement-content h2,.launch-page h2{font:normal clamp(38px,5vw,65px)/1.1 var(--display);margin:15px 0 22px}
+.movement-content p,.launch-page p{color:#ccc;line-height:1.65;font-size:15px;margin:0 0 18px}
+.movement-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.movement-image img{width:100%;display:block;height:auto}
+.launch-page{max-width:850px;margin:auto;padding:50px 5%;min-height:55vh}
+.launch-page h3{font:normal 25px var(--display);margin:20px 0 9px}
+@media(max-width:1100px){.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:750px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px}.planned-grid{grid-template-columns:1fr}.category-banner{padding:10px}.category-banner span{font-size:10px}.product-launch{min-height:28px;font-size:10px}.about-page .story-art{position:static}.movement-page{grid-template-columns:1fr}.movement-image{order:-1}.header nav{gap:16px}.header nav a:last-child{display:block}}

@@ -197,3 +197,45 @@ for(const p of window.BW_PRODUCTS){
  p.collection=p.wingDesign==='Love Wings'?'heart-angel':'fallen-angel';
  if(p.wingDesign)p.name=p.name.replace(/Original Wings|Love Wings/,p.collection==='heart-angel'?'Heart Angel':'Fallen Angel');
 }
+
+// December 2026 launch register — approved range and proposed GBP prices.
+// A missing colour/design image is never substituted with another collection's art.
+const launchPrices={
+ 'gym-tee':30,'gym-tank':30,'gym-bra':30,'gym-crop':30,'gym-shorts':35,'gym-legging-black':45,
+ 'sig-short':35,'women-crop-short':30,'women-crop-long':40,'women-tee-short':35,'women-sleeveless':30,
+ 'char-locs':35,'char-woman':35,'char-older':35,'char-young':35,'char-midwoman':35,'char-chinese':35,'char-arab':35,
+ 'denim-jacket-black':95,'pyjama-black':55,'gown-black':65,'swim-trunks-black':35,'cargo-mens-black':75,'cargo-womens-black':75
+};
+for(const p of window.BW_PRODUCTS){
+ p.price=p.category==='tracksuits'?(p.id.startsWith('crop-')?110:125):(launchPrices[p.id]??null);
+ p.launch=p.category==='tracksuits'?'preorder':'coming';
+ p.description=p.description.replace(/black, white and grey/gi,'Black and Ivory White').replace(/black and white only/gi,'Black and Ivory White only').replace(/including grey/gi,'');
+ if(p.id.startsWith('cargo-')){
+  p.description=(p.fit==="Women's"?"High-rise women’s utility fit.":"Relaxed men’s upper-leg utility fit.")+' Proposed smooth matte structured stretch cargo fabric: 90–95% nylon and 5–10% elastane. Functional pockets, tightly tapered ankles with concealed elastic, no separate ribbed cuff or visible horizontal cuff seam. Signature embroidered wings along the outer side seams; small BW script and gold halo. Final construction is subject to sampling.';
+ }
+}
+const pendingRange=[
+ ['hoodie','Signature Hoodie','casual',65],['jogger','Signature Joggers','casual',60],['jacket','Signature Jacket','outerwear',95],
+ ['gilet','Bodywarmer / Gilet','outerwear',85],['jeans','Signature Jeans','denim',75],['denim-shorts','Denim Shorts','denim',45],
+ ['three-quarter-denim','Men’s Three-Quarter Denim','denim',55],['dungarees','Dungarees','denim',85],
+ ['midi','V-Neck Midi Dress','dresses',65],['maxi','V-Neck Maxi Dress','dresses',80],['jumpsuit','Jumpsuit','dresses',80],
+ ['skirt-set','Long-Sleeve Crop & Ankle-Length Skirt Set','dresses',85,'Fitted long-sleeve crop and high-waisted ankle-length skirt. Small BW logo on top front; wings across top back; small paired wings below rear skirt waistband only.'],
+ ['skirt','High-Waisted Long Skirt','dresses',55],['hot-pants','Training Hot Pants','gym',30],
+ ['short-pyjamas','Short Pyjama Set','sleepwear',40],['swimsuit','Women’s Swimsuit','swim',45],['modest-men','Men’s Modest Swimwear','swim',75],
+ ['modest-women','Women’s Modest Swimwear','swim',75],
+ ['wristband','Wrist Sweatbands (Pair)','accessories',12],['headband','Head Sweatband','accessories',10],['sweatband-set','Sweatband Set','accessories',18],
+ ['utility-belt','Utility Nylon Belt','accessories',25],['leather-belt','Signature Leather Belt','accessories',45],
+ ['lanyard-neck','Neck Lanyard','accessories',12],['lanyard-wrist','Wrist Lanyard','accessories',8],['lanyard-set','Lanyard Set','accessories',16],
+ ['wallet','Classic Wallet','accessories',35],['cardholder','Cardholder','accessories',20],['zip-purse','Zip Purse','accessories',45],
+ ['coin-purse','Coin Purse','accessories',25],['phone-case','Standard Phone Case','accessories',25],['magnetic-case','Magnetic Phone Case','accessories',35]
+];
+window.BW_CATEGORIES.splice(window.BW_CATEGORIES.findIndex(c=>c[0]==='denim'),0,['outerwear','Jackets & outerwear']);
+const planned=(id,name,category,price,collection,description,fit='',sizesList)=>({
+ id,name,category,price,collection,description:description||'This design is planned for the February 2027 range. Collection-specific photography and final specifications are pending.',fit,
+ colours:['Black','White'],sizes:sizesList||(category==='accessories'?['To be confirmed']:sizes),planned:true,launch:'coming'
+});
+const mirrored=window.BW_PRODUCTS.filter(p=>p.category!=='tracksuits').map(p=>planned('heart-'+p.id,p.name,p.category,p.price,'heart-angel','Heart Angel edition planned. The corresponding heart-wing artwork and colour-specific preview will be published once approved.',p.fit,p.sizes));
+window.BW_PRODUCTS.push(...mirrored);
+for(const [id,name,category,price,description] of pendingRange){
+ for(const collection of ['fallen-angel','heart-angel'])window.BW_PRODUCTS.push(planned(collection+'-'+id,name,category,price,collection,description));
+}

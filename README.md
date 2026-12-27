@@ -27,3 +27,6 @@ The expanded collection includes T-shirt dresses, longline cardigans, hooded out
 
 ## Tracksuit range
 The 16 black-and-white tracksuit variations are four silhouettes (signature pullover, high collar zip, women's cropped hoodie set and women's cropped crew-neck jumper set), two colours, and two distinct wing patterns. The Love Wings card is directly under its matching Original Wings card on every viewport. Cropped entries represent complete two-piece sets. Men’s training and swim shorts have wings on their reverse and outer sides. A colour preference for which an exact illustration has not been supplied is labelled as such instead of displaying the wrong colour.
+
+## 27 December launch update
+The storefront separates both collections, labels signature and cropped tracksuits for pre-order interest, and presents the remaining range with a February 2027 target. Prices are proposals. Missing artwork is shown as pending rather than reusing an incorrect design. About and Join the Movement are separate routes. The saved selection is browser-local; paid orders, email waitlist registration, Shopify and Klaviyo are not activated.
