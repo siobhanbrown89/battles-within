@@ -23,3 +23,19 @@ modelRows('casual-heart-denim',[['heart-denim-jacket-black'],['heart-dress-black
 modelRows('casual-fallen-cargo',[['cargo-mens-black'],['cargo-womens-black']]);
 modelRows('casual-heart-tees',[['heart-sig-short'],['heart-sig-long']]);
 modelRows('casual-heart-sleep',[['heart-pyjama-black'],['heart-gown-black']]);
+
+// Full-length, four-column, black/ivory tracksuit contact sheets.
+// The catalogue uses this explicit allowlist to avoid substituting flat artwork.
+window.BW_VALID_MODEL_BOARDS=Object.freeze([
+ 'tracksuits','track-love','high-collar','high-love',
+ 'crop-original','crop-love','crew-original','crew-love'
+]);
+
+// Coordinated gym sets: the same complete lower garment across each pair.
+modelRows('gym-set-fallen-men', [['fallen-angel-gym-set-tee-shorts'],['fallen-angel-gym-set-vest-shorts']]);
+modelRows('gym-set-heart-men', [['heart-angel-gym-set-tee-shorts'],['heart-angel-gym-set-vest-shorts']]);
+modelRows('gym-set-fallen-women-shorts',[['fallen-angel-gym-set-crop-shorts'],['fallen-angel-gym-set-racer-shorts']]);
+modelRows('gym-set-heart-women-shorts',[['heart-angel-gym-set-crop-shorts'],['heart-angel-gym-set-racer-shorts']]);
+modelRows('gym-fallen-extras',[['fallen-angel-gym-set-crop-leggings']]);
+modelRows('gym-women',[['fallen-angel-gym-set-racer-leggings']]);
+modelRows('gym-heart-women',[['heart-angel-gym-set-racer-leggings'],['heart-angel-gym-set-crop-leggings']]);

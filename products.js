@@ -267,3 +267,28 @@ for (const p of window.BW_PRODUCTS.filter(p=>p.collection==='heart-angel'&&p.cat
   p.description=base.description.replace(/detailed silver-white feather wing and crimson angular wing on the back/gi,'a silver-white feather wing and crimson angular wing joined in a heart on the back').replace(/separate silver angel wing and crimson devil wing/gi,'joined silver angel and crimson devil wings')+' '+illustration;
  }
 }
+
+// Gymwear launches as coordinated two-piece outfits only, rather than
+// separates. Keep historic browser-saved preferences recognisable without
+// silently upgrading them to a differently priced set.
+const oldGymProducts=window.BW_PRODUCTS.filter(p=>p.category==='gym');
+window.BW_LEGACY_GYM_PRODUCTS=oldGymProducts.map(p=>({...p,archived:true}));
+const gymSets=[
+ ['tee-shorts','Training T-shirt & Shorts Set',"Men's",65,'Fitted short-sleeve training T-shirt and matching knee-length training shorts.','Training T-shirt','Training shorts'],
+ ['vest-shorts','Training Vest & Shorts Set',"Men's",65,'Men’s sleeveless training vest and the same knee-length training shorts as the T-shirt set.','Training vest','Training shorts'],
+ ['crop-shorts','Training Crop & Shorts Set',"Women's",60,'Short-sleeve training crop top and matching fitted high-waisted training shorts.','Training crop top','Training shorts'],
+ ['crop-leggings','Training Crop & Leggings Set',"Women's",75,'Short-sleeve training crop top and matching full-length high-rise leggings.','Training crop top','High-rise leggings'],
+ ['racer-shorts','Racerback & Shorts Set',"Women's",60,'Racerback sports bra and matching fitted high-waisted training shorts.','Racerback sports bra','Training shorts'],
+ ['racer-leggings','Racerback & Leggings Set',"Women's",75,'Racerback sports bra and matching full-length high-rise leggings.','Racerback sports bra','High-rise leggings']
+];
+const newGymSets=['fallen-angel','heart-angel'].flatMap(collection=>gymSets.map(([slug,name,fit,price,detail,top,bottom])=>{
+ const heart=collection==='heart-angel', men=fit==="Men's";
+ const wing=heart?'The silver feather and crimson angular wings join in a heart silhouette on the back of the top.':'The silver feather and crimson angular wings remain distinct on the back of the top.';
+ const lower=men?(heart?'The plain knee-length shorts have a single matching-fabric left rear patch pocket with a small Heart Angel wing emblem embroidered on the pocket. The existing discreet front BW script monogram remains. No central or large wing artwork on the shorts.':'The plain knee-length shorts have a single matching-fabric left rear patch pocket with a small Fallen Angel wing emblem embroidered on the pocket. The existing discreet front BW script monogram remains. No central or large wing artwork on the shorts.'):
+ 'Silver and crimson wing detail follows the outer sides of the bottoms; a small BW script and gold halo mark the front hip.';
+ return {id:collection+'-gym-set-'+slug,name,category:'gym',collection,fit,price,launch:'preorder',colours:['Black','White'],sizes:[...sizes],
+  planned:true,set:true,setPieces:[top,bottom],wingChoice:slug.endsWith('leggings'),description:detail+' Sold together as a colour-matched two-piece set. '+wing+' '+lower+' Fabric, sizing and artwork dimensions are subject to sampling.'};
+}));
+const firstGym=window.BW_PRODUCTS.findIndex(p=>p.category==='gym');
+window.BW_PRODUCTS=window.BW_PRODUCTS.filter(p=>p.category!=='gym');
+window.BW_PRODUCTS.splice(firstGym,0,...newGymSets);
