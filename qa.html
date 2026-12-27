@@ -34,6 +34,9 @@ async function test(frame){
  await wait(3400);assert(carousel.dataset.activeView!==before,'Carousel advances on its own');
  assert(all('.door-slide.is-active').length===2,'Collections rotate together');
  assert(q('.collection-door-visual').getBoundingClientRect().height<=310.5,'Compact collection images');
+ const visuals=all('.collection-door-visual').map(x=>x.getBoundingClientRect());
+ assert(visuals.length===2&&Math.abs(visuals[0].top-visuals[1].top)<1&&Math.abs(visuals[0].bottom-visuals[1].bottom)<1,'Collection image panels are level');
+ report('Aligned collection panels: '+frame.id+' (top '+visuals[0].top.toFixed(1)+' / '+visuals[1].top.toFixed(1)+', bottom '+visuals[0].bottom.toFixed(1)+' / '+visuals[1].bottom.toFixed(1)+')');
  const width=frame.clientWidth;assert(d.documentElement.scrollWidth<=width+3,'Horizontal overflow '+d.documentElement.scrollWidth+' > '+width);
  report('PASS '+frame.id+' '+width+'px · matching ranges, colors, tabs, hidden ranges, accessory and portrait images, gallery, About and pre-order routes');
 }

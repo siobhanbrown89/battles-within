@@ -253,3 +253,9 @@
  .story.about-page{grid-template-columns:1fr}
  .story.about-page .story-copy{padding:26px 5%}
 }
+
+/* Match card and image baselines even when one collection description wraps. */
+.collection-doors{align-items:stretch}
+.collection-door{align-self:stretch}
+.collection-door-copy{flex:1 0 auto;align-items:flex-start}
+.collection-door-visual{margin-top:auto;flex:0 0 auto}
