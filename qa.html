@@ -13,10 +13,14 @@ async function test(frame){
  assert(p?.length===40,'Catalogue failed to initialize');assert(innerWidth===Number(frame.width),'Wrong viewport');
  const imagePaths=new Set([...p.flatMap(p=>[p.asset,...Object.values(p.colourViews||{}).map(v=>v.asset)].map(a=>'assets/'+a+'.webp')),...all('img[src]').map(x=>x.getAttribute('src')),'assets/wing-layout.webp','assets/lookbook-characters.webp','assets/lookbook-inclusive.webp']);
  await Promise.all([...imagePaths].map(src=>new Promise((resolve,reject)=>{const image=new w.Image();image.onload=()=>image.naturalWidth>0?resolve():reject(Error('Invalid '+src));image.onerror=()=>reject(Error('Missing '+src));image.src=src})));
- click('[data-category="tracksuits"]');assert(all('.track-pair').length===4,'Expected four silhouette pairs');assert(all('.product-card').length===8,'Expected eight unique tracksuit designs');assert(all('.product-card .model-media img').length===8,'Missing model-led tracksuit cards');
- for(const pair of all('.track-pair')){let a=pair.querySelectorAll('.product-card');assert(a.length===2&&a[0].textContent.includes('Original Wings')&&a[1].textContent.includes('Love Wings'),'Pair order');assert(a[1].getBoundingClientRect().top>=a[0].getBoundingClientRect().bottom,'Love Wings not below Original Wings')}
+ const navigate=async hash=>{if(w.location.hash!==hash){await new Promise(resolve=>{w.addEventListener('hashchange',resolve,{once:true});w.location.hash=hash})}};
+ assert(!q('#home-view').hidden&&q('#shop').hidden,'Home should be separate from shop');assert(all('.product-card').length===0,'Catalogue on homepage');
+ assert(d.documentElement.scrollWidth<=innerWidth+1,'Home horizontal overflow at '+innerWidth);
+ await navigate('#shop/heart-angel');assert(all('.product-card').length===4&&q('#shop-title').textContent==='Heart Angel','Heart Angel collection');
+ await navigate('#shop/fallen-angel');assert(all('.product-card').length===36&&q('#shop-title').textContent==='Fallen Angel','Fallen Angel collection');
+ await navigate('#shop/all/tracksuits');assert(all('.product-card').length===8,'Eight unique tracksuit designs');assert(all('.product-card .model-media img').length===8,'Missing model-led tracksuit cards');
  assert(d.documentElement.scrollWidth<=innerWidth+1,'Horizontal overflow at '+innerWidth);
- click('[data-category="all"]'); assert(all('.product-card').length===40,'Duplicate designs'); let views=0, options=0;
+ await navigate('#shop');assert(all('.product-card').length===40,'Duplicate designs'); let views=0, options=0;
  for(const product of p){
    click('[data-card-id="'+product.id+'"][data-card-colour="White"]');assert(q('[data-card-id="'+product.id+'"][data-card-colour="White"]').getAttribute('aria-pressed')==='true','Card colour selection failed');click('[data-product="'+product.id+'"]');assert(q('#product-dialog').open,'Product viewer failed');
    assert(q('#product-dialog').getBoundingClientRect().width<=innerWidth+1,'Modal overflow');
@@ -29,13 +33,13 @@ async function test(frame){
    if(product.wingChoice){all('[data-variant="wingLayout"]').at(-1).click();options++;}
    q('#product-dialog').close();
  }
- for(const b of all('[data-lookbook]')){b.click();assert(q('#lookbook-dialog').open,'Lookbook failed');q('#lookbook-dialog').close()}
- for(const [cat] of w.BW_CATEGORIES){click('[data-category="'+cat+'"]');assert(all('.product-card').length>0,'Empty '+cat)}
- click('[data-category="tracksuits"]');q('#colour-filter').value='White';q('#colour-filter').dispatchEvent(new w.Event('change'));assert(all('.product-card').length===8,'White filter failed');
+ await navigate('#lookbook');for(const b of all('[data-lookbook]')){b.click();assert(q('#lookbook-dialog').open,'Lookbook failed');q('#lookbook-dialog').close()}
+ for(const [cat] of w.BW_CATEGORIES){await navigate(cat==='all'?'#shop':'#shop/all/'+cat);assert(all('.product-card').length>0,'Empty '+cat)}
+ await navigate('#shop/all/tracksuits');q('#colour-filter').value='White';q('#colour-filter').dispatchEvent(new w.Event('change'));assert(all('.product-card').length===8,'White filter failed');
  q('#colour-filter').value='Black';q('#colour-filter').dispatchEvent(new w.Event('change'));assert(all('.product-card').length===8,'Black filter failed');
- click('[data-category="all"]');q('#search').value='crop';q('#search').dispatchEvent(new w.Event('input'));assert(all('.product-card').length>0,'Search failed');click('#clear-filters');assert(all('.product-card').length===p.length,'Clear filter failed');
+ await navigate('#shop');q('#search').value='crop';q('#search').dispatchEvent(new w.Event('input'));assert(all('.product-card').length>0,'Search failed');click('#clear-filters');assert(all('.product-card').length===p.length,'Clear filter failed');
  click('[data-product="track-black"]');click('[data-variant="size"][data-value="M"]');click('#save-product');click('#bag-button');assert(all('.bag-row').length>=1,'Saved bag failed');assert(!q('#download-selection').disabled,'Download disabled');click('[data-remove]');q('#bag-dialog').close();
- click('[data-category="tracksuits"]');
+ await navigate('#shop/all/tracksuits');
  report('PASS '+frame.id+' '+innerWidth+'px: '+p.length+' products, 8 tracksuits, '+views+' gallery views, '+options+' selections, all lookbook viewers, navigation, colour/search filters, bag, '+imagePaths.size+' decoded image assets; no horizontal overflow.');
 }
 window.addEventListener('load',async()=>{try{for(const id of ['mobile','desktop'])await test(document.getElementById(id));document.getElementById('result').textContent='PASS — mobile and desktop';}catch(e){report('FAIL '+e.message);document.getElementById('result').textContent='FAIL';}});

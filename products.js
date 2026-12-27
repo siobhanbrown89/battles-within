@@ -191,3 +191,9 @@ for(const variants of colourGroups.values()){
  unified.push(p);
 }
 window.BW_PRODUCTS=unified;
+
+// Collection identity changes presentation only; all existing garment IDs and artwork remain intact.
+for(const p of window.BW_PRODUCTS){
+ p.collection=p.wingDesign==='Love Wings'?'heart-angel':'fallen-angel';
+ if(p.wingDesign)p.name=p.name.replace(/Original Wings|Love Wings/,p.collection==='heart-angel'?'Heart Angel':'Fallen Angel');
+}

@@ -2,7 +2,7 @@
 const products=window.BW_PRODUCTS, categories=window.BW_CATEGORIES;
 const $=id=>document.getElementById(id);
 const wingOptions=['Split wings — one per leg','Both wings — one leg'];
-const state={category:'all',colour:'all',search:'',sort:'featured',bag:[]};
+const state={collection:'all',category:'all',colour:'all',search:'',sort:'featured',bag:[]};
 let currentProduct=null,selected={},view='Design preview',toastTimer;
 const cardColours={};
 try{const saved=JSON.parse(localStorage.getItem('bw-selection-v1')||'[]');if(Array.isArray(saved))state.bag=saved.map(x=>({...x,id:window.BW_PRODUCT_ALIASES?.[x.id]||x.id})).filter(x=>products.some(p=>p.id===x.id)&&Number.isInteger(x.qty)&&x.qty>0&&x.qty<=99);}catch{}
@@ -30,21 +30,44 @@ function productCard(p){
  return '<article class="product-card" data-card="'+p.id+'"><button class="product-open" type="button" data-product="'+p.id+'" aria-label="View '+escape(p.name)+' in '+colour+'"><div class="product-media'+(m?' model-media':'')+'"'+(m?' style="--model-ratio:'+Math.min(1.5,m.rect[2]/m.rect[3])+'"':'')+'>'+(m?(p.character?'<div class="character-pair">'+modelCrop(p,undefined,colour)+crop(p)+'</div>':modelCrop(p,undefined,colour)):previewCrop(p,colour))+'</div><div class="product-copy"><div class="product-category">'+escape(labelFor(p.category))+(p.fit?' / '+escape(p.fit):'')+'</div><h3 class="product-name">'+escape(p.name)+'</h3></div></button><div class="product-info"><span>'+colour+' · '+p.colours.length+' colours</span>'+swatches(p,colour)+'</div></article>';
 }
 function render(){
- const q=state.search.trim().toLowerCase();let list=products.filter(p=>(state.category==='all'||p.category===state.category)&&(state.colour==='all'||p.colours.includes(state.colour))&&(!q||[p.name,p.description,p.fit,labelFor(p.category),...p.colours].join(' ').toLowerCase().includes(q)));
+ const q=state.search.trim().toLowerCase();let list=products.filter(p=>(state.collection==='all'||p.collection===state.collection)&&(state.category==='all'||p.category===state.category)&&(state.colour==='all'||p.colours.includes(state.colour))&&(!q||[p.name,p.description,p.fit,labelFor(p.category),...p.colours].join(' ').toLowerCase().includes(q)));
  if(state.sort!=='featured')list.sort((a,b)=>a.name.localeCompare(b.name)*(state.sort==='az'?1:-1));
- $('category-tabs').innerHTML=categories.map(([id,name])=>'<button type="button" data-category="'+id+'" aria-pressed="'+(state.category===id)+'">'+escape(name)+'</button>').join('');
+ $('category-tabs').innerHTML=categories.filter(([id])=>id==='all'||products.some(p=>p.category===id&&(state.collection==='all'||p.collection===state.collection))).map(([id,name])=>'<button type="button" data-category="'+id+'" aria-pressed="'+(state.category===id)+'">'+escape(name)+'</button>').join('');
  $('result-count').textContent=list.length+' design'+(list.length===1?'':'s');
  $('clear-filters').hidden=state.category==='all'&&state.colour==='all'&&!q&&state.sort==='featured';$('empty').hidden=list.length!==0;
- const pairs=new Set();
- $('products').innerHTML=list.map(p=>{
-   if(!p.trackPair)return productCard(p);
-   if(pairs.has(p.trackPair))return '';
-   pairs.add(p.trackPair);
-   const matched=list.filter(x=>x.trackPair===p.trackPair).sort((a,b)=>(a.wingDesign==='Love Wings')-(b.wingDesign==='Love Wings'));
-   return '<div class="track-pair">'+matched.map(productCard).join('')+'</div>';
- }).join('');
+ $('products').innerHTML=list.map(productCard).join('');
 }
-function category(id,scroll=false){if(!categories.some(c=>c[0]===id))return;state.category=id;state.search='';$('search').value='';state.colour='all';$('colour-filter').value='all';render();if(scroll)$('shop').scrollIntoView({behavior:'smooth'});}
+const COLLECTIONS={
+ 'all':{title:'Shop all designs.',description:'Explore both collections in Black and White.'},
+ 'heart-angel':{title:'Heart Angel',description:'Two contrasting wings united in a heart. Explore the heart-shaped tracksuit collection.'},
+ 'fallen-angel':{title:'Fallen Angel',description:'The original separate angel and devil wings. Explore the original signature artwork and related designs.'}
+};
+function showRoute(){
+ const hash=location.hash.slice(1),parts=hash.split('/'),shop=parts[0]==='shop',gallery=parts[0]==='lookbook';
+ const next=shop&&COLLECTIONS[parts[1]]?parts[1]:'all';
+ const cat=shop&&categories.some(([id])=>id===parts[2])?parts[2]:'all';
+ if(shop&&(state.collection!==next||state.category!==cat)){
+  state.collection=next;state.category=cat;state.search='';state.colour='all';state.sort='featured';$('search').value='';$('colour-filter').value='all';$('sort').value='featured';
+ }
+ $('home-view').hidden=shop||gallery;$('shop').hidden=!shop;$('lookbook').hidden=!gallery;$('wing-placement').hidden=!gallery;$('story').hidden=shop||gallery;$('prelaunch').hidden=shop||gallery;
+ $('shop-title').textContent=COLLECTIONS[state.collection].title;$('shop-description').textContent=COLLECTIONS[state.collection].description;
+ document.querySelectorAll('[data-collection]').forEach(a=>{if(a.dataset.collection===state.collection)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(shop)render();else $('products').innerHTML='';
+ if(shop||gallery||hash==='home')window.scrollTo({top:0,behavior:'auto'});
+ if(hash==='story')$('story').scrollIntoView({behavior:'smooth'});
+}
+function goShop(collection='all',id='all'){
+ if(!COLLECTIONS[collection])collection='all';
+ if(!categories.some(c=>c[0]===id))id='all';
+ const target='#shop'+(collection!=='all'||id!=='all'?'/'+collection:'')+(id!=='all'?'/'+id:'');
+ if(location.hash===target)showRoute();else location.hash=target;
+}
+function category(id,scroll=false){
+ if(!categories.some(c=>c[0]===id))return;
+ goShop(scroll?'all':state.collection,id);
+}
+window.addEventListener('hashchange',showRoute);
+
 function modelAsset(p){
  if(p.id.startsWith('high-collar-')||p.id.startsWith('crop-jumper-')||p.id.startsWith('crop-track-'))return '';
  if(p.id.startsWith('track-')&&p.wingDesign==='Original Wings')return 'lookbook-street';
@@ -74,6 +97,6 @@ function add(){if(!selected.size){showToast('Choose a size preference first.');r
 function renderBag(){if(!state.bag.length){$('bag-items').innerHTML='<div class="empty"><h3>Your bag is empty</h3><p>Choose a design to save it here.</p></div>';$('download-selection').disabled=true;return;}$('download-selection').disabled=false;$('bag-items').innerHTML=state.bag.map((x,i)=>{const p=products.find(y=>y.id===x.id);return '<div class="bag-row"><div class="bag-media">'+(productModel(p,x.colour)?modelCrop(p,undefined,x.colour):previewCrop(p,x.colour))+'</div><div><h3>'+escape(p.name)+'</h3><p>'+escape([x.colour,x.size,x.neck,x.accent,x.wingLayout||(p.wingChoice?wingOptions[0]:'')].filter(Boolean).join(' · '))+'</p><div class="qty"><button data-qty="-1" data-index="'+i+'" aria-label="Decrease quantity">−</button><span>'+x.qty+'</span><button data-qty="1" data-index="'+i+'" aria-label="Increase quantity">+</button></div></div><button class="remove-button" data-remove="'+i+'" aria-label="Remove '+escape(p.name)+'">×</button></div>'}).join('');}
 function openBag(){renderBag();$('bag-dialog').showModal();}
 function download(){if(!state.bag.length)return;const lines=['BW | BATTLES WITHIN — Saved selection','Concept preview only. Not an order, quote or reservation.','',...state.bag.map(x=>{const p=products.find(y=>y.id===x.id);return x.qty+' × '+p.name+' | '+[x.colour,x.size,x.neck,x.accent,x.wingLayout||(p.wingChoice?wingOptions[0]:'')].filter(Boolean).join(' | ')}),'','Final prices, sizing and availability are pending.'];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain'}));a.download='BW-saved-selection.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);}
-document.addEventListener('click',e=>{let b=e.target.closest('button,a');if(!b)return;if(b.dataset.nav){e.preventDefault();category(b.dataset.nav,true);}if(b.dataset.category)category(b.dataset.category);if(b.dataset.cardColour){const p=products.find(x=>x.id===b.dataset.cardId);if(p){if(state.colour!=='all'&&state.colour!==b.dataset.cardColour){state.colour='all';$('colour-filter').value='all';}cardColours[p.id]=b.dataset.cardColour;render();const replacement=document.querySelector('[data-card-id=+p.id+][data-card-colour=+b.dataset.cardColour+]');if(replacement)replacement.focus();}}if(b.dataset.product)openProduct(b.dataset.product);if(b.dataset.lookbook){$('lookbook-photo').src='assets/'+b.dataset.lookbook+'.webp';$('lookbook-photo').alt=b.querySelector('img')?.alt||'BW fashion concept';$('lookbook-dialog').showModal();}if(b.dataset.close)$(b.dataset.close).close();if(b.dataset.view){view=b.dataset.view;detailMedia(currentProduct);}if(b.dataset.variant){selected[b.dataset.variant]=b.dataset.value;detailContent(currentProduct);if(b.dataset.variant==='wingLayout'){view=currentProduct.referenceColour&&selected.colour!==currentProduct.referenceColour?'Design preview':'Wing placement';detailMedia(currentProduct);}if(b.dataset.variant==='colour'){cardColours[currentProduct.id]=selected.colour;render();view=productModel(currentProduct,selected.colour)?'On models':'Design preview';const match=Object.keys(currentProduct.views||{}).find(v=>v.startsWith(b.dataset.value));if(match&&!productModel(currentProduct,selected.colour)&&!currentProduct.colourViews?.[b.dataset.value])view=match;detailMedia(currentProduct);}}if(b.id==='save-product')add();if(['bag-button','footer-bag','open-bag-footer'].includes(b.id))openBag();if(b.id==='download-selection')download();if(b.dataset.remove!==undefined){state.bag.splice(Number(b.dataset.remove),1);saveBag();}if(b.dataset.qty){const i=Number(b.dataset.index);if(state.bag[i]){state.bag[i].qty+=Number(b.dataset.qty);if(state.bag[i].qty<=0)state.bag.splice(i,1);else state.bag[i].qty=Math.min(99,state.bag[i].qty);saveBag()}}});
-$('search').addEventListener('input',e=>{state.search=e.target.value;render()});$('colour-filter').addEventListener('change',e=>{state.colour=e.target.value;render()});$('sort').addEventListener('change',e=>{state.sort=e.target.value;render()});$('search-button').addEventListener('click',()=>{$('shop').scrollIntoView();$('search').focus()});$('clear-filters').addEventListener('click',()=>{state.sort='featured';$('sort').value='featured';category('all')});document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));$('year').textContent=new Date().getFullYear();render();saveBag();
+document.addEventListener('click',e=>{let b=e.target.closest('button,a');if(!b)return;if(b.dataset.nav){e.preventDefault();category(b.dataset.nav,true);}if(b.dataset.category)category(b.dataset.category);if(b.dataset.cardColour){const p=products.find(x=>x.id===b.dataset.cardId);if(p){if(state.colour!=='all'&&state.colour!==b.dataset.cardColour){state.colour='all';$('colour-filter').value='all';}cardColours[p.id]=b.dataset.cardColour;render();const replacement=document.querySelector('[data-card-id="'+p.id+'"][data-card-colour="'+b.dataset.cardColour+'"]');if(replacement)replacement.focus();}}if(b.dataset.product)openProduct(b.dataset.product);if(b.dataset.lookbook){$('lookbook-photo').src='assets/'+b.dataset.lookbook+'.webp';$('lookbook-photo').alt=b.querySelector('img')?.alt||'BW fashion concept';$('lookbook-dialog').showModal();}if(b.dataset.close)$(b.dataset.close).close();if(b.dataset.view){view=b.dataset.view;detailMedia(currentProduct);}if(b.dataset.variant){selected[b.dataset.variant]=b.dataset.value;detailContent(currentProduct);if(b.dataset.variant==='wingLayout'){view=currentProduct.referenceColour&&selected.colour!==currentProduct.referenceColour?'Design preview':'Wing placement';detailMedia(currentProduct);}if(b.dataset.variant==='colour'){cardColours[currentProduct.id]=selected.colour;render();view=productModel(currentProduct,selected.colour)?'On models':'Design preview';const match=Object.keys(currentProduct.views||{}).find(v=>v.startsWith(b.dataset.value));if(match&&!productModel(currentProduct,selected.colour)&&!currentProduct.colourViews?.[b.dataset.value])view=match;detailMedia(currentProduct);}}if(b.id==='save-product')add();if(['bag-button','footer-bag','open-bag-footer'].includes(b.id))openBag();if(b.id==='download-selection')download();if(b.dataset.remove!==undefined){state.bag.splice(Number(b.dataset.remove),1);saveBag();}if(b.dataset.qty){const i=Number(b.dataset.index);if(state.bag[i]){state.bag[i].qty+=Number(b.dataset.qty);if(state.bag[i].qty<=0)state.bag.splice(i,1);else state.bag[i].qty=Math.min(99,state.bag[i].qty);saveBag()}}});
+$('search').addEventListener('input',e=>{state.search=e.target.value;render()});$('colour-filter').addEventListener('change',e=>{state.colour=e.target.value;render()});$('sort').addEventListener('change',e=>{state.sort=e.target.value;render()});$('search-button').addEventListener('click',()=>{if($('shop').hidden)goShop('all');setTimeout(()=>$('search').focus(),30)});$('clear-filters').addEventListener('click',()=>{state.sort='featured';state.search='';state.colour='all';$('sort').value='featured';$('search').value='';$('colour-filter').value='all';category('all')});document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));$('year').textContent=new Date().getFullYear();showRoute();saveBag();
 
