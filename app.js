@@ -1,9 +1,9 @@
 'use strict';
 const products=window.BW_PRODUCTS, categories=window.BW_CATEGORIES;
-const bagProducts=[...products,...(window.BW_LEGACY_GYM_PRODUCTS||[])];
+const bagProducts=[...products,...(window.BW_LEGACY_GYM_PRODUCTS||[]),...(window.BW_ARCHIVED_PRODUCTS||[])];
 const $=id=>document.getElementById(id);
 const wingOptions=['Split wings — one per leg','Both wings — one leg'];
-const state={collection:'all',category:'all',colour:'all',search:'',sort:'featured',bag:[]};
+const state={collection:'heart-angel',category:'all',colour:'all',search:'',sort:'featured',bag:[]};
 let currentProduct=null,selected={},view='Design preview',toastTimer;
 const cardColours={};
 try{const saved=JSON.parse(localStorage.getItem('bw-selection-v1')||'[]');if(Array.isArray(saved))state.bag=saved.map(x=>({...x,id:window.BW_PRODUCT_ALIASES?.[x.id]||x.id})).filter(x=>bagProducts.some(p=>p.id===x.id)&&Number.isInteger(x.qty)&&x.qty>0&&x.qty<=99);}catch{}
@@ -11,7 +11,7 @@ const labelFor=id=>categories.find(c=>c[0]===id)?.[1]||id;
 const colourLabel=c=>c==='White'?'Ivory White':c;
 const collectionLabel=p=>p.collection==='heart-angel'?'Heart Angel':'Fallen Angel';
 const formatPrice=p=>p.price!=null?'£'+p.price+' proposed'+(p.set?' / set':''):'Price TBC';
-const launchLabel=p=>p.launch==='preorder'?'Available now · Pre-order interest':'Coming Soon – February 2027';
+const launchLabel=p=>p.launch==='preorder'?'Available now · Pre-order interest':'Coming soon · February 2027';
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const genderClass=label=>/^unisex$/i.test(label)?'unisex':/^women/i.test(label)?'women':'men';
 const genderMarkup=text=>String(text).split(/(\b(?:unisex|women(?:['’]s|s)?|men(?:['’]s|s)?)\b)/gi).map((part,i)=>i%2?'<strong class="gender-label gender-'+genderClass(part)+'">'+escape(part)+'</strong>':escape(part)).join('');
@@ -21,7 +21,7 @@ const fitMarkup=p=>fitFor(p)?genderMarkup(fitFor(p)):'';
 function crop(p,rect=p.rect,asset=p.asset){if(!rect||!asset)return '<div class="pending-image"><span>Design preview coming soon</span></div>';const [x,y,w,h]=rect;return '<div class="crop" style="--ratio:'+w/h+';--iw:'+1536/w*100+'%;--ix:'+(-x/w*100)+'%;--iy:'+(-y/h*100)+'%"><img loading="lazy" decoding="async" src="assets/'+asset+'.webp" alt="'+escape(p.name)+' design preview"></div>'}
 function previewCrop(p,colour){const v=p.colourViews?.[colour];if(v)return crop(p,v.rect,v.asset);if(p.referenceColour&&colour!=='all'&&colour!==p.referenceColour)return crop(p)+'<span class="reference-colour">'+escape(p.referenceColour)+' reference · '+escape(colour)+' mock-up pending</span>';return crop(p)}
 const MODEL_BOARDS=new Set(window.BW_VALID_MODEL_BOARDS||[]);
-function colourFor(p){return p.colours.includes(state.colour)?state.colour:p.colours.includes(cardColours[p.id])?cardColours[p.id]:p.colours[0]}
+function colourFor(p){return p.colours.includes(state.colour)?state.colour:p.colours.includes(cardColours[p.id])?cardColours[p.id]:p.colours.includes(p.defaultColour)?p.defaultColour:p.colours[0]}
 function productModel(p,colour=colourFor(p)){
  const extra=window.BW_PRODUCT_MODELS?.[p.id];
  if(extra&&extra.fullLength){const x=colour==='White'?768:0,y=extra.row*extra.height+(extra.offset||0);const h=extra.cropHeight||extra.height;const front=[x,y,384,h],back=[x+384,y,384,h];return {asset:extra.asset,rect:extra.frontOnly?front:[x,y,768,h],views:extra.frontOnly?{'On models':front}: {'On models':[x,y,768,h],'Model front':front,'Model back':back}};}
@@ -45,64 +45,67 @@ function swatches(p,colour){return '<div class="swatches" role="group" aria-labe
 function cataloguePreview(p,colour=colourFor(p)){
  const m=productModel(p,colour);
  if(m)return modelCrop(p,undefined,colour);
- if(p.asset&&p.rect)return '<div class="design-art">'+previewCrop(p,colour)+'</div><span class="preview-note">Design illustration · full-length model preview pending</span>';
+ if(p.asset&&p.rect)return '<div class="design-art">'+previewCrop(p,colour)+'</div><span class="preview-note">Concept artwork</span>';
  return '<div class="pending-image"><span>Full-length preview<br>coming soon</span></div>';
 }
 function productCard(p){
  const colour=colourFor(p),m=productModel(p,colour);
- return '<article class="product-card" data-card="'+p.id+'"><button class="product-open" type="button" data-product="'+p.id+'" aria-label="View '+escape(p.name)+' in '+colourLabel(colour)+'"><div class="product-media'+(m?' model-media':' artwork-media')+'">'+cataloguePreview(p,colour)+'</div><div class="product-copy"><div class="product-category">'+escape(collectionLabel(p))+(fitFor(p)?' / '+fitMarkup(p):'')+'</div><h3 class="product-name">'+genderMarkup(p.name)+'</h3><div class="product-price">'+formatPrice(p)+'</div><div class="product-launch '+(p.launch==='preorder'?'launch-first':'')+'">'+launchLabel(p)+'</div></div></button><div class="product-info"><span>'+colourLabel(colour)+' · '+p.colours.length+' colours</span>'+swatches(p,colour)+'</div></article>';
+ return '<article class="product-card" data-card="'+p.id+'"><button class="product-open" type="button" data-product="'+p.id+'" aria-label="View '+escape(p.name)+' in '+colourLabel(colour)+'"><div class="product-media'+(m?' model-media':' artwork-media')+'">'+cataloguePreview(p,colour)+'</div><div class="product-copy"><div class="product-category">'+escape(p.sharedLine?'Invisible Battles':collectionLabel(p))+(fitFor(p)?' / '+fitMarkup(p):'')+'</div><h3 class="product-name">'+genderMarkup(p.name)+'</h3><div class="product-price">'+formatPrice(p)+'</div><div class="product-launch '+(p.launch==='preorder'?'launch-first':'')+'">'+launchLabel(p)+'</div></div></button><div class="product-info"><span>'+colourLabel(colour)+' · '+p.colours.length+' colours</span>'+swatches(p,colour)+'</div></article>';
+}
+const futureCategories=window.BW_FUTURE_CATEGORIES;
+const futureIds=new Set(futureCategories.map(([id])=>id));
+const activeCategories=categories.filter(([id])=>!futureIds.has(id));
+function futureSections(cat='all'){
+ return '<div class="future-list">'+futureCategories.filter(([id])=>cat==='all'||id===cat).map(([id,label])=>'<details class="future-range"><summary>'+escape(label)+'<span>Coming soon</span></summary><p>Coming soon. Details will be announced when the range is ready.</p></details>').join('')+'</div>';
 }
 function productSections(list){
- return categories.filter(([id])=>id!=='all'&&list.some(p=>p.category===id)).map(([id,label])=>{
+ return activeCategories.filter(([id])=>id!=='all'&&list.some(p=>p.category===id)).map(([id,label])=>{
   const found=list.filter(p=>p.category===id);
-  const release=['gym','tracksuits'].includes(id);
-  let body='';
-  if(id==='tracksuits'&&state.collection==='all'&&state.sort==='featured'){
-   const keys=[...new Set(found.map(p=>p.trackPair))];
-   body=keys.map(key=>'<div class="track-pair">'+found.filter(x=>x.trackPair===key).map(productCard).join('')+'</div>').join('');
-  }else if(state.collection==='all'&&state.sort==='featured'){
-   const pairs=new Map();
-   for(const p of found){const key=p.collection==='heart-angel'?p.id.replace(/^heart-angel-/,'').replace(/^heart-/,''):p.id.replace(/^fallen-angel-/,'');if(!pairs.has(key))pairs.set(key,[]);pairs.get(key).push(p);}
-   body=[...pairs.values()].map(pair=>pair.sort((a,b)=>a.collection.localeCompare(b.collection)).map(productCard).join('')).join('');
-  }else body=found.map(productCard).join('');
-  return '<section class="product-section"><div class="category-banner'+(release?' release-banner':'')+'"><h3>'+escape(label)+'</h3><span>'+(release?'Available now · Pre-order interest':'Coming soon · February 2027')+'</span></div><div class="category-grid">'+body+'</div></section>';
+  const release=['gym','tracksuits','characters'].includes(id);
+  return '<section class="product-section"><div class="category-banner'+(release?' release-banner':'')+'"><h3>'+escape(label)+'</h3><span>'+(release?'Pre-order interest':'Coming soon · February 2027')+'</span></div><div class="category-grid">'+found.map(productCard).join('')+'</div></section>';
  }).join('');
 }
 function render(){
- const q=state.search.trim().toLowerCase();let list=products.filter(p=>(state.collection==='all'||p.collection===state.collection)&&(state.category==='all'||p.category===state.category)&&(state.colour==='all'||p.colours.includes(state.colour))&&(!q||[p.name,p.description,p.fit,labelFor(p.category),...p.colours].join(' ').toLowerCase().includes(q)));
+ const q=state.search.trim().toLowerCase();
+ let list=products.filter(p=>p.collection===state.collection&&(state.category==='all'?p.category!=='accessories':p.category===state.category)&&(state.colour==='all'||p.colours.includes(state.colour))&&(!q||[p.name,p.description,p.fit,labelFor(p.category),...p.colours].join(' ').toLowerCase().includes(q)));
  if(state.sort!=='featured')list.sort((a,b)=>a.name.localeCompare(b.name)*(state.sort==='az'?1:-1));
- $('category-tabs').innerHTML=categories.filter(([id])=>id==='all'||products.some(p=>p.category===id&&(state.collection==='all'||p.collection===state.collection))).map(([id,name])=>'<button type="button" data-category="'+id+'" aria-pressed="'+(state.category===id)+'">'+escape(name)+'</button>').join('');
+ $('category-tabs').innerHTML=activeCategories.map(([id,name])=>'<button type="button" data-category="'+id+'" aria-pressed="'+(state.category===id)+'">'+escape(name)+'</button>').join('');
  $('result-count').textContent=list.length+' design'+(list.length===1?'':'s');
- $('clear-filters').hidden=state.category==='all'&&state.colour==='all'&&!q&&state.sort==='featured';$('empty').hidden=list.length!==0;
- $('products').innerHTML=productSections(list);
+ $('clear-filters').hidden=state.category==='all'&&state.colour==='all'&&!q&&state.sort==='featured';
+ $('empty').hidden=list.length!==0||futureIds.has(state.category);
+ const all=state.category==='all'&&!q&&state.colour==='all';
+ $('products').innerHTML=productSections(list)+(all?'<a class="accessories-link" href="#shop/'+state.collection+'/accessories"><div><strong>Explore accessories</strong><span>Hats, wristbands, sweatbands &amp; socks</span></div><strong>↗</strong></a>':'')+(all||futureIds.has(state.category)?futureSections(state.category):'');
 }
 const COLLECTIONS={
- 'all':{title:'Shop all designs.',description:'Explore both collections in Black and Ivory White. Tracksuits and gymwear are the first release; everything else is coming February 2027.'},
- 'heart-angel':{title:'Heart Angel',description:'Two contrasting wings united in a heart. Tracksuits and gymwear are the first release; all other styles are coming February 2027.'},
- 'fallen-angel':{title:'Fallen Angel',description:'The original separate angel and devil wings. Tracksuits and gymwear are the first release; all other styles are coming February 2027.'}
+ 'heart-angel':{title:'Heart Angel',description:'Two contrasting wings united in a heart.'},
+ 'fallen-angel':{title:'Fallen Angel',description:'The original separate angel and devil wings.'}
 };
 function showRoute(){
- const hash=location.hash.slice(1),parts=hash.split('/'),shop=parts[0]==='shop',gallery=parts[0]==='lookbook',about=parts[0]==='story',movement=parts[0]==='movement',launchInfo=parts[0]==='launch-info';
- const next=shop&&COLLECTIONS[parts[1]]?parts[1]:'all';
+ const hash=location.hash.slice(1),parts=hash.split('/'),shop=parts[0]==='shop',gallery=parts[0]==='lookbook',about=parts[0]==='story',movement=parts[0]==='movement'||parts[0]==='preorder',launchInfo=parts[0]==='launch-info';
+ const next=shop&&COLLECTIONS[parts[1]]?parts[1]:shop&&parts[1]==='all'?'heart-angel':state.collection;
  const cat=shop&&categories.some(([id])=>id===parts[2])?parts[2]:'all';
  if(shop&&(state.collection!==next||state.category!==cat)){
   state.collection=next;state.category=cat;state.search='';state.colour='all';state.sort='featured';$('search').value='';$('colour-filter').value='all';$('sort').value='featured';
  }
- $('home-view').hidden=shop||gallery||about||movement||launchInfo;$('shop').hidden=!shop;$('lookbook').hidden=!gallery;$('wing-placement').hidden=!gallery;$('story').hidden=!about;$('movement').hidden=!movement;$('launch-info').hidden=!launchInfo;$('prelaunch').hidden=shop||gallery||about||movement||launchInfo;
- $('shop-title').textContent=COLLECTIONS[state.collection].title;$('shop-description').textContent=COLLECTIONS[state.collection].description;
- document.querySelectorAll('[data-collection]').forEach(a=>{a.href='#shop/'+a.dataset.collection+(state.category==='all'?'':'/'+state.category);if(a.dataset.collection===state.collection)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $('home-view').hidden=shop||gallery||movement||launchInfo;
+ $('shop').hidden=!shop;$('lookbook').hidden=!gallery;$('wing-placement').hidden=!gallery;$('story').hidden=shop||gallery||movement||launchInfo;$('movement').hidden=!movement;$('launch-info').hidden=!launchInfo;$('prelaunch').hidden=true;
+ if(gallery)document.querySelectorAll('[data-gallery-src]').forEach(img=>{img.src=img.dataset.gallerySrc;delete img.dataset.gallerySrc});
+ $('shop-title').textContent=COLLECTIONS[state.collection].title+(state.category==='accessories'?' accessories':'');
+ $('shop-description').textContent=COLLECTIONS[state.collection].description;
+ const other=state.collection==='heart-angel'?'fallen-angel':'heart-angel';
+ $('collection-switch').innerHTML='<a class="cross-collection" href="#shop/'+other+(state.category==='accessories'?'/accessories':'')+'"><div class="cross-preview"><img loading="lazy" decoding="async" src="assets/'+(other==='heart-angel'?'model-track-love':'model-tracksuits')+'.webp" alt=""></div><div><strong>Shop '+COLLECTIONS[other].title+'</strong><small>'+COLLECTIONS[other].description+'</small></div><span class="cross-arrow">↗</span></a>';
  if(shop)render();else $('products').innerHTML='';
- window.scrollTo({top:0,behavior:'auto'});
+ if(about)requestAnimationFrame(()=>$('story').scrollIntoView({behavior:'auto'}));else window.scrollTo({top:0,behavior:'auto'});
 }
-function goShop(collection='all',id='all'){
- if(!COLLECTIONS[collection])collection='all';
+function goShop(collection=state.collection,id='all'){
+ if(!COLLECTIONS[collection])collection='heart-angel';
  if(!categories.some(c=>c[0]===id))id='all';
- const target='#shop'+(collection!=='all'||id!=='all'?'/'+collection:'')+(id!=='all'?'/'+id:'');
- if(location.hash===target)showRoute();else location.hash=target;
+ const target='#shop/'+collection+(id!=='all'?'/'+id:'');
+ if(location.hash===target){render();window.scrollTo({top:0,behavior:'auto'})}else location.hash=target;
 }
 function category(id,scroll=false){
  if(!categories.some(c=>c[0]===id))return;
- goShop(scroll?'all':state.collection,id);
+ goShop(state.collection,id);
 }
 window.addEventListener('hashchange',showRoute);
 
@@ -115,8 +118,8 @@ function modelAsset(p){
  return ({denim:'lookbook-denim',signature:'lookbook-inclusive-wings',gym:'lookbook-gym',characters:'lookbook-characters',swim:'lookbook-swim',sleepwear:'lookbook-sleep'})[p.category]||'';
 }
 function detailMedia(p){
- if(p.planned&&!productModel(p,selected.colour)){$('detail-media').innerHTML='<div class="detail-picture pending-image"><span>Collection-specific full-length preview coming soon</span></div><p class="detail-preview-label">No substitute artwork shown.</p>';return;}
- if(p.planned){const m=productModel(p,selected.colour);const tabs=[...Object.keys(m.views),...(p.wingChoice?['Wing placement']:[])];if(!tabs.includes(view))view=tabs[0];const layout=view==='Wing placement';$('detail-media').innerHTML='<div class="detail-picture">'+(layout?'<img class="model-picture" src="assets/wing-layout.webp" alt="Side-seam wing placement options">':modelCrop(p,m.views[view],selected.colour))+'</div><p class="detail-preview-label">'+(layout?'Outer side-seam placement on the leggings · concept guide':p.set?'Complete two-piece set · full-length concept preview · subject to sampling':'Full-length concept preview · subject to sampling')+'</p><div class="detail-tabs" aria-label="Image views">'+tabs.map(v=>'<button type="button" data-view="'+escape(v)+'" aria-pressed="'+(v===view)+'">'+escape(v)+'</button>').join('')+'</div>';return;}
+ if(p.planned&&!p.asset&&!productModel(p,selected.colour)){$('detail-media').innerHTML='<div class="detail-picture pending-image"><span>Collection-specific full-length preview coming soon</span></div><p class="detail-preview-label">No substitute artwork shown.</p>';return;}
+ if(p.planned&&productModel(p,selected.colour)){const m=productModel(p,selected.colour);const tabs=[...Object.keys(m.views),...(p.wingChoice?['Wing placement']:[])];if(!tabs.includes(view))view=tabs[0];const layout=view==='Wing placement';$('detail-media').innerHTML='<div class="detail-picture">'+(layout?'<img class="model-picture" src="assets/wing-layout.webp" alt="Side-seam wing placement options">':modelCrop(p,m.views[view],selected.colour))+'</div><p class="detail-preview-label">'+(layout?'Outer side-seam placement on the leggings · concept guide':p.set?'Complete two-piece set · full-length concept preview · subject to sampling':'Full-length concept preview · subject to sampling')+'</p><div class="detail-tabs" aria-label="Image views">'+tabs.map(v=>'<button type="button" data-view="'+escape(v)+'" aria-pressed="'+(v===view)+'">'+escape(v)+'</button>').join('')+'</div>';return;}
  const cv=p.colourViews?.[selected.colour], views=cv?.views||p.views||{};
  let r=cv?.rect||p.rect,a=cv?.asset||p.asset;
  const matchedModel=productModel(p,selected.colour);
@@ -138,9 +141,10 @@ function showToast(message){$('toast').textContent=message;$('toast').classList.
 function saveBag(){try{localStorage.setItem('bw-selection-v1',JSON.stringify(state.bag))}catch{}$('bag-count').textContent=state.bag.reduce((n,x)=>n+x.qty,0);renderBag()}
 function add(){if(currentProduct.set?(!selected.topSize||!selected.bottomSize):!selected.size){showToast(currentProduct.set?'Choose a top size and bottom size first.':'Choose a size preference first.');return;}const item={id:currentProduct.id,...selected,qty:Math.max(1,Math.min(99,Math.floor(Number(selected.qty))||1))},key=JSON.stringify([item.id,item.colour,item.size,item.topSize||'',item.bottomSize||'',item.neck,item.accent,item.wingLayout]);const existing=state.bag.find(x=>JSON.stringify([x.id,x.colour,x.size,x.topSize||'',x.bottomSize||'',x.neck,x.accent,x.wingLayout||(currentProduct.wingChoice?wingOptions[0]:'')])===key);if(existing)existing.qty=Math.min(99,existing.qty+item.qty);else state.bag.push(item);saveBag();$('product-dialog').close();showToast('Your selection is saved in this browser');}
 const bagSizes=(p,x)=>p.set?['Top: '+(x.topSize||'Not selected'),'Bottom: '+(x.bottomSize||'Not selected')]:[x.size];
-function renderBag(){if(!state.bag.length){$('bag-items').innerHTML='<div class="empty"><h3>Your bag is empty</h3><p>Choose a design to save it here.</p></div>';$('download-selection').disabled=true;return;}$('download-selection').disabled=false;$('bag-items').innerHTML=state.bag.map((x,i)=>{const p=bagProducts.find(y=>y.id===x.id);return '<div class="bag-row"><div class="bag-media">'+(productModel(p,x.colour)?modelCrop(p,undefined,x.colour):previewCrop(p,x.colour))+'</div><div><h3>'+genderMarkup(p.name)+'</h3><p>'+(fitFor(p)?fitMarkup(p)+' · ':'')+escape([colourLabel(x.colour),...bagSizes(p,x),x.neck,x.accent,x.wingLayout||(p.wingChoice?wingOptions[0]:'')].filter(Boolean).join(' · '))+'</p>'+(p.archived?'<p class="fine-print">Archived individual preference — gymwear is now sold as matching sets.</p>':'')+'<div class="qty"><button data-qty="-1" data-index="'+i+'" aria-label="Decrease quantity">−</button><span>'+x.qty+'</span><button data-qty="1" data-index="'+i+'" aria-label="Increase quantity">+</button></div></div><button class="remove-button" data-remove="'+i+'" aria-label="Remove '+escape(p.name)+'">×</button></div>'}).join('');}
+function renderBag(){if(!state.bag.length){$('bag-items').innerHTML='<div class="empty"><h3>Your bag is empty</h3><p>Choose a design to save it here.</p></div>';$('download-selection').disabled=true;return;}$('download-selection').disabled=false;$('bag-items').innerHTML=state.bag.map((x,i)=>{const p=bagProducts.find(y=>y.id===x.id);return '<div class="bag-row"><div class="bag-media">'+(productModel(p,x.colour)?modelCrop(p,undefined,x.colour):previewCrop(p,x.colour))+'</div><div><h3>'+genderMarkup(p.name)+'</h3><p>'+(fitFor(p)?fitMarkup(p)+' · ':'')+escape([colourLabel(x.colour),...bagSizes(p,x),x.neck,x.accent,x.wingLayout||(p.wingChoice?wingOptions[0]:'')].filter(Boolean).join(' · '))+'</p>'+(p.archived?'<p class="fine-print">Archived preference — this item is not in the current release.</p>':'')+'<div class="qty"><button data-qty="-1" data-index="'+i+'" aria-label="Decrease quantity">−</button><span>'+x.qty+'</span><button data-qty="1" data-index="'+i+'" aria-label="Increase quantity">+</button></div></div><button class="remove-button" data-remove="'+i+'" aria-label="Remove '+escape(p.name)+'">×</button></div>'}).join('');}
 function openBag(){renderBag();$('bag-dialog').showModal();}
-function download(){if(!state.bag.length)return;const lines=['BW | BATTLES WITHIN — Saved selection','Concept preview only. Not an order, quote or reservation.','',...state.bag.map(x=>{const p=bagProducts.find(y=>y.id===x.id);return x.qty+' × '+p.name+(p.archived?' (archived individual preference; not available as a single item)':'')+' | '+[x.colour,...bagSizes(p,x),x.neck,x.accent,x.wingLayout||(p.wingChoice?wingOptions[0]:'')].filter(Boolean).join(' | ')}),'','Final prices, sizing and availability are pending.'];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain'}));a.download='BW-saved-selection.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);}
+function download(){if(!state.bag.length)return;const lines=['BW | BATTLES WITHIN — Saved selection','Concept preview only. Not an order, quote or reservation.','',...state.bag.map(x=>{const p=bagProducts.find(y=>y.id===x.id);return x.qty+' × '+p.name+(p.archived?' (archived preference; not currently available)':'')+' | '+[x.colour,...bagSizes(p,x),x.neck,x.accent,x.wingLayout||(p.wingChoice?wingOptions[0]:'')].filter(Boolean).join(' | ')}),'','Final prices, sizing and availability are pending.'];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain'}));a.download='BW-saved-selection.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);}
 document.addEventListener('click',e=>{let b=e.target.closest('button,a');if(!b)return;if(b.dataset.nav){e.preventDefault();category(b.dataset.nav,true);}if(b.dataset.category)category(b.dataset.category);if(b.dataset.cardColour){const p=products.find(x=>x.id===b.dataset.cardId);if(p){if(state.colour!=='all'&&state.colour!==b.dataset.cardColour){state.colour='all';$('colour-filter').value='all';}cardColours[p.id]=b.dataset.cardColour;render();const replacement=document.querySelector('[data-card-id="'+p.id+'"][data-card-colour="'+b.dataset.cardColour+'"]');if(replacement)replacement.focus();}}if(b.dataset.product)openProduct(b.dataset.product);if(b.dataset.lookbook){$('lookbook-photo').src='assets/'+b.dataset.lookbook+'.webp';$('lookbook-photo').alt=b.querySelector('img')?.alt||'BW fashion concept';$('lookbook-dialog').showModal();}if(b.dataset.close)$(b.dataset.close).close();if(b.dataset.view){view=b.dataset.view;detailMedia(currentProduct);}if(b.dataset.variant){selected.qty=$('product-quantity')?.value||1;selected[b.dataset.variant]=b.dataset.value;detailContent(currentProduct);if(b.dataset.variant==='wingLayout'){view=currentProduct.referenceColour&&selected.colour!==currentProduct.referenceColour?'Design preview':'Wing placement';detailMedia(currentProduct);}if(b.dataset.variant==='colour'){cardColours[currentProduct.id]=selected.colour;render();view=productModel(currentProduct,selected.colour)?'On models':'Design preview';const match=Object.keys(currentProduct.views||{}).find(v=>v.startsWith(b.dataset.value));if(match&&!productModel(currentProduct,selected.colour)&&!currentProduct.colourViews?.[b.dataset.value])view=match;detailMedia(currentProduct);}}if(b.id==='save-product'){selected.qty=$('product-quantity')?.value||1;add();}if(['bag-button','footer-bag','open-bag-footer','movement-bag'].includes(b.id))openBag();if(b.id==='download-selection')download();if(b.dataset.remove!==undefined){state.bag.splice(Number(b.dataset.remove),1);saveBag();}if(b.dataset.qty){const i=Number(b.dataset.index);if(state.bag[i]){state.bag[i].qty+=Number(b.dataset.qty);if(state.bag[i].qty<=0)state.bag.splice(i,1);else state.bag[i].qty=Math.min(99,state.bag[i].qty);saveBag()}}});
-$('search').addEventListener('input',e=>{state.search=e.target.value;render()});$('colour-filter').addEventListener('change',e=>{state.colour=e.target.value;render()});$('sort').addEventListener('change',e=>{state.sort=e.target.value;render()});$('search-button').addEventListener('click',()=>{if($('shop').hidden)goShop('all');setTimeout(()=>$('search').focus(),30)});$('clear-filters').addEventListener('click',()=>{state.sort='featured';state.search='';state.colour='all';$('sort').value='featured';$('search').value='';$('colour-filter').value='all';category('all')});document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));$('year').textContent=new Date().getFullYear();showRoute();saveBag();
+$('search').addEventListener('input',e=>{state.search=e.target.value;render()});$('colour-filter').addEventListener('change',e=>{state.colour=e.target.value;render()});$('sort').addEventListener('change',e=>{state.sort=e.target.value;render()});$('search-button').addEventListener('click',()=>{if($('shop').hidden)goShop(state.collection);setTimeout(()=>$('search').focus(),30)});$('clear-filters').addEventListener('click',()=>{state.sort='featured';state.search='';state.colour='all';$('sort').value='featured';$('search').value='';$('colour-filter').value='all';category('all')});document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));$('year').textContent=new Date().getFullYear();showRoute();saveBag();
+
 

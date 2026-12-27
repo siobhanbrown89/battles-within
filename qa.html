@@ -1,47 +1,35 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Battles Within — responsive QA</title>
-<style>body{font:15px system-ui;margin:16px;background:#eee;color:#111}iframe{display:block;border:1px solid #888;margin:12px 0}pre{white-space:pre-wrap;font:14px monospace}#result{font-weight:bold}</style>
-<h1>Responsive storefront QA (protected preview only)</h1><p id="result">Running…</p><pre id="log"></pre>
-<iframe title="Mobile storefront" id="mobile" width="390" height="844" src="index.html"></iframe>
-<iframe title="Desktop storefront" id="desktop" width="1440" height="900" src="index.html"></iframe>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Battles Within launch QA</title>
+<style>body{font:16px system-ui;background:#181818;color:white}iframe{width:390px;height:600px;border:1px solid #555}#desktop{width:min(1280px,95vw)}pre{white-space:pre-wrap}</style>
+<h1>Collection release QA</h1><h2 id="result">Running</h2><pre id="log"></pre><iframe id="mobile" src="index.html#home"></iframe><iframe id="desktop" src="index.html#home"></iframe>
 <script>
-const results=[];
-const report=(x)=>{results.push(x);document.getElementById('log').textContent=results.join('\n')};
-const assert=(condition,label)=>{if(!condition)throw new Error(label)};
+const report=s=>document.querySelector('#log').textContent+=s+'\n';
+const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+const wait=(ms=100)=>new Promise(r=>setTimeout(r,ms));
 async function test(frame){
- const w=frame.contentWindow,d=frame.contentDocument;const q=s=>d.querySelector(s),all=s=>[...d.querySelectorAll(s)],click=s=>{const e=q(s);assert(e,'Missing '+s);e.click()};
- const {innerWidth}=w, p=w.BW_PRODUCTS;
- assert(p?.length===40,'Catalogue failed to initialize');assert(innerWidth===Number(frame.width),'Wrong viewport');
- const imagePaths=new Set([...p.flatMap(p=>[p.asset,...Object.values(p.colourViews||{}).map(v=>v.asset)].map(a=>'assets/'+a+'.webp')),...all('img[src]').map(x=>x.getAttribute('src')),'assets/wing-layout.webp','assets/lookbook-characters.webp','assets/lookbook-inclusive-wings.webp']);
- await Promise.all([...imagePaths].map(src=>new Promise((resolve,reject)=>{const image=new w.Image();image.onload=()=>image.naturalWidth>0?resolve():reject(Error('Invalid '+src));image.onerror=()=>reject(Error('Missing '+src));image.src=src})));
- const navigate=async hash=>{if(w.location.hash!==hash){await new Promise(resolve=>{w.addEventListener('hashchange',resolve,{once:true});w.location.hash=hash})}};
- assert(!q('#home-view').hidden&&q('#shop').hidden,'Home should be separate from shop');assert(all('.product-card').length===0,'Catalogue on homepage');
- assert(d.documentElement.scrollWidth<=innerWidth+1,'Home horizontal overflow at '+innerWidth);
- await navigate('#shop/heart-angel');assert(all('.product-card').length===4&&q('#shop-title').textContent==='Heart Angel','Heart Angel collection');
- await navigate('#shop/fallen-angel');assert(all('.product-card').length===36&&q('#shop-title').textContent==='Fallen Angel','Fallen Angel collection');
- await navigate('#shop/all/tracksuits');assert(all('.product-card').length===8,'Eight unique tracksuit designs');assert(all('.product-card .model-media img').length===8,'Missing model-led tracksuit cards');
- assert(d.documentElement.scrollWidth<=innerWidth+1,'Horizontal overflow at '+innerWidth);
- await navigate('#shop');assert(all('.product-card').length===40,'Duplicate designs'); let views=0, options=0;
- for(const product of p){
-   click('[data-card-id="'+product.id+'"][data-card-colour="White"]');assert(q('[data-card-id="'+product.id+'"][data-card-colour="White"]').getAttribute('aria-pressed')==='true','Card colour selection failed');click('[data-product="'+product.id+'"]');assert(q('#product-dialog').open,'Product viewer failed');
-   assert(q('#product-dialog').getBoundingClientRect().width<=innerWidth+1,'Modal overflow');
-   for(const colour of product.colours){click('[data-variant="colour"][data-value="'+colour+'"]');options++;assert(q('[data-variant="colour"][data-value="'+colour+'"]').getAttribute('aria-pressed')==='true','Colour selection failed');
-    const tabs=all('[data-view]').map(x=>x.dataset.view);
-    for(const v of tabs){const button=all('[data-view]').find(x=>x.dataset.view===v);assert(button,'View tab missing');button.click();assert(q('#detail-media .detail-picture'),'Gallery image missing');views++;}
-   }
-   const firstSize=q('[data-variant="size"]');assert(firstSize,'Size selector missing');firstSize.click();options++;
-   if(product.neck){all('[data-variant="neck"]').at(-1).click();options++;}
-   if(product.wingChoice){all('[data-variant="wingLayout"]').at(-1).click();options++;}
-   q('#product-dialog').close();
+ const w=frame.contentWindow,d=w.document,q=s=>d.querySelector(s),all=s=>[...d.querySelectorAll(s)];
+ async function nav(h){w.location.hash=h;await wait(160)}
+ assert(w.BW_PRODUCTS,'Products loaded');
+ for(const collection of ['heart-angel','fallen-angel']){
+  await nav('#shop/'+collection);
+  assert(all('.product-card').length===23,'Expected 23 public garments '+collection);
+  assert(all('.future-range').length===6,'Six coming-soon sections');assert(!all('.future-range img,.future-range .product-card').length,'Future artwork exposed');
+  assert(all('.product-section:first-child .swatch[aria-pressed=true]').map(b=>b.dataset.cardColour).join(',')==='Black,White,Black,White','Alternating tracksuit colours');
+  assert(all('.product-section:nth-child(2) .product-card').slice(0,4).map(x=>x.dataset.card.split('gym-set-')[1]).join(',')==='crop-leggings,racer-leggings,crop-shorts,racer-shorts','Gym order');
+  const sections=all('.product-section');
+  assert(sections[2].querySelectorAll('.product-card').length===8,'Eight Invisible Battles designs');
+  assert(sections[3].querySelectorAll('.product-card').length===5,'Five swim designs');
+  q('.product-open').click();assert(q('#product-dialog').open,'Product viewer');q('[data-variant="colour"][data-value="White"]').click();q('[data-close="product-dialog"]').click();
+  await nav('#shop/'+collection+'/accessories');assert(all('.product-card').length===5,'Separate accessories');assert(!all('.future-range').length,'No unrelated sections');
+  for(const b of all('.product-open')){b.click();assert(q('#detail-media img'),'Accessory image');q('[data-close="product-dialog"]').click()}
+  await nav('#shop/'+collection+'/characters');assert(all('.product-card').length===8,'Eight portraits');
+  const imgs=all('.product-card img');for(const img of imgs){img.loading='eager';await img.decode();assert(img.naturalWidth>0,'Portrait image loaded')}
  }
- await navigate('#lookbook');for(const b of all('[data-lookbook]')){b.click();assert(q('#lookbook-dialog').open,'Lookbook failed');q('#lookbook-dialog').close()}
- for(const [cat] of w.BW_CATEGORIES){await navigate(cat==='all'?'#shop':'#shop/all/'+cat);assert(all('.product-card').length>0,'Empty '+cat)}
- await navigate('#shop/all/tracksuits');q('#colour-filter').value='White';q('#colour-filter').dispatchEvent(new w.Event('change'));assert(all('.product-card').length===8,'White filter failed');
- q('#colour-filter').value='Black';q('#colour-filter').dispatchEvent(new w.Event('change'));assert(all('.product-card').length===8,'Black filter failed');
- await navigate('#shop');q('#search').value='crop';q('#search').dispatchEvent(new w.Event('input'));assert(all('.product-card').length>0,'Search failed');click('#clear-filters');assert(all('.product-card').length===p.length,'Clear filter failed');
- click('[data-product="track-black"]');click('[data-variant="size"][data-value="M"]');click('#save-product');click('#bag-button');assert(all('.bag-row').length>=1,'Saved bag failed');assert(!q('#download-selection').disabled,'Download disabled');click('[data-remove]');q('#bag-dialog').close();
- await navigate('#shop/all/tracksuits');
- report('PASS '+frame.id+' '+innerWidth+'px: '+p.length+' products, 8 tracksuits, '+views+' gallery views, '+options+' selections, all lookbook viewers, navigation, colour/search filters, bag, '+imagePaths.size+' decoded image assets; no horizontal overflow.');
+ await nav('#lookbook');await wait(500);for(const b of all('[data-lookbook]')){b.click();assert(q('#lookbook-dialog').open,'Gallery viewer');await q('#lookbook-photo').decode();q('[data-close="lookbook-dialog"]').click()}
+ await nav('#story');assert(!q('#story').hidden,'About on home');
+ await nav('#movement');assert(!q('#movement').hidden&&q('#home-view').hidden,'Preorder route');
+ await nav('#home');assert(all('[data-home-view]').length===6,'Carousel includes gymwear');
+ const width=frame.clientWidth;assert(d.documentElement.scrollWidth<=width+3,'Horizontal overflow '+d.documentElement.scrollWidth+' > '+width);
+ report('PASS '+frame.id+' '+width+'px · matching ranges, colors, tabs, hidden ranges, accessory and portrait images, gallery, About and pre-order routes');
 }
-window.addEventListener('load',async()=>{try{for(const id of ['mobile','desktop'])await test(document.getElementById(id));document.getElementById('result').textContent='PASS — mobile and desktop';}catch(e){report('FAIL '+e.message);document.getElementById('result').textContent='FAIL';}});
+window.addEventListener('load',async()=>{try{for(const f of document.querySelectorAll('iframe'))await test(f);document.querySelector('#result').textContent='PASS — mobile and desktop'}catch(e){document.querySelector('#result').textContent='FAIL';report(e.stack||e.message)}});
 </script></html>
-

@@ -11,7 +11,7 @@
  if(!carousel||!home||!choices.length||!slides.length||!toggle||!toggleText)return;
  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
  let index=0,paused=motion.matches,hovered=false,focused=false,timer=null,requestSerial=0;
- const VIEW_TIME=5500;
+ const VIEW_TIME=3000;
  const ready=next=>slides.filter(s=>Number(s.dataset.homeSlide)===next).every(s=>[...s.querySelectorAll('img')].every(img=>img.complete&&img.naturalWidth>0));
  function show(next){
   if(!ready(next))return false;
@@ -53,3 +53,4 @@
  carousel.dataset.activeView='0';
  updateToggle();restart();
 })();
+

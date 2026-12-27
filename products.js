@@ -292,3 +292,75 @@ const newGymSets=['fallen-angel','heart-angel'].flatMap(collection=>gymSets.map(
 const firstGym=window.BW_PRODUCTS.findIndex(p=>p.category==='gym');
 window.BW_PRODUCTS=window.BW_PRODUCTS.filter(p=>p.category!=='gym');
 window.BW_PRODUCTS.splice(firstGym,0,...newGymSets);
+
+
+// Curated public collection; archived ranges remain in the source register,
+// not in the customer-facing catalogue or search.
+window.BW_ARCHIVED_PRODUCTS=window.BW_PRODUCTS.filter(p=>!['tracksuits','gym','swim','accessories'].includes(p.category)&&!p.id.includes('char-'));
+const activeAccessoryIds=new Set(['cap','bucket','socks','wristband','sweatband-set']);
+const futureCategories=[['casual','Casual wear'],['outerwear','Jackets & outerwear'],['denim','Denim'],['sleepwear','Sleepwear'],['dresses','Dresses'],['additional-accessories','Additional accessories']];
+window.BW_FUTURE_CATEGORIES=futureCategories;
+window.BW_CATEGORIES=[['all','Collection'],['tracksuits','Tracksuits'],['gym','Gymwear'],['characters','Invisible Battles'],['swim','Swimwear'],['accessories','Accessories'],...futureCategories];
+const gymOrder=['crop-leggings','racer-leggings','crop-shorts','racer-shorts','tee-shorts','vest-shorts'];
+const charOrder=['char-locs','char-woman','char-older','char-young','char-midwoman','char-chinese','char-arab'];
+const swimOrder=['swim-trunks-black','bikini-black','swimsuit','modest-men','modest-women'];
+const accOrder=['cap','bucket','wristband','sweatband-set','socks'];
+const getBase=p=>p.id.replace(/^heart-angel-|^fallen-angel-|^heart-/,'');
+const prior=window.BW_PRODUCTS;
+const visible=[];
+for(const collection of ['heart-angel','fallen-angel']){
+ const all=prior.filter(p=>p.collection===collection);
+ const tracks=all.filter(p=>p.category==='tracksuits');
+ tracks.forEach((p,i)=>{p.defaultColour=i%2?'White':'Black';visible.push(p)});
+ gymOrder.forEach((slug,i)=>{const p=all.find(p=>p.id===collection+'-gym-set-'+slug);if(p){p.defaultColour=i%2?'White':'Black';visible.push(p)}});
+ // The portrait line is shared between the two collections; it is not a
+ // substitute photograph of a distinct Heart Angel garment.
+ charOrder.forEach((id,i)=>{
+  const base=prior.find(p=>p.id===id);if(!base)return;
+  const p={...base,id:collection==='heart-angel'?'heart-'+id:id,collection,category:'characters',launch:'preorder',defaultColour:i%2?'White':'Black',sharedLine:true};
+  visible.push(p);
+ });
+ swimOrder.forEach((id,i)=>{const p=all.find(p=>getBase(p)===id);if(p){p.defaultColour=i%2?'White':'Black';visible.push(p)}});
+ accOrder.forEach((id,i)=>{const p=all.find(p=>getBase(p)===id);if(p){p.defaultColour=i%2?'White':'Black';visible.push(p)}});
+}
+window.BW_ARCHIVED_PRODUCTS=[...new Map([...window.BW_ARCHIVED_PRODUCTS,...prior.filter(p=>!visible.some(x=>x.id===p.id))].map(p=>[p.id,{...p,archived:true}])).values()];
+window.BW_PRODUCTS=visible;
+
+// Eight distinct shared Invisible Battles portraits, each in both fabric colours.
+for(const collection of ['heart-angel','fallen-angel']){
+ const line=window.BW_PRODUCTS.filter(p=>p.collection===collection&&p.category==='characters');
+ const eighth={...line[0],id:(collection==='heart-angel'?'heart-':'')+'char-vitality',name:'Invisible Battles – Vitality',description:'Original portrait celebrating visible difference and individuality. A mixed-race young person with vitiligo, signature crimson and silver wings and the original back-print message. Discreet BW script front monogram.',defaultColour:'White'};
+ window.BW_PRODUCTS.splice(window.BW_PRODUCTS.indexOf(line.at(-1))+1,0,eighth);
+ [...line,eighth].forEach((p,i)=>{
+  const row=Math.floor(i/2),offset=(i%2)*768;
+  p.asset='invisible-8';p.rect=[offset,row*256,384,256];
+  p.colours=['Black','White'];p.referenceColour=undefined;p.fullCollection=false;
+  p.colourViews=Object.fromEntries(['Black','White'].map((c,j)=>{
+   const r=[offset+j*384,row*256,384,256];return [c,{asset:'invisible-8',rect:r,views:{'Back artwork':r}}];
+  }));
+  p.planned=false;p.character=false;p.sharedLine=true;
+ });
+}
+
+// Matching accessory photography, same shape and angle; only motif and colour vary.
+const accRows=[[0,219],[219,187],[406,144],[550,208],[758,266]];
+for(const p of window.BW_PRODUCTS.filter(p=>p.category==='accessories')){
+ const i=accOrder.indexOf(getBase(p)), [y,h]=accRows[i],offset=p.collection==='heart-angel'?768:0;
+ p.asset='accessories-matched';p.rect=[offset,y,384,h];p.planned=false;p.fullCollection=false;p.referenceColour=undefined;
+ p.colourViews=Object.fromEntries(['Black','White'].map((c,j)=>{const r=[offset+j*384,y,384,h];return[c,{asset:p.asset,rect:r,views:{'Product view':r}}]}));
+ const names=['BW Baseball Cap','BW Bucket Hat','BW Wristband','BW Sweatband Set','BW Crew Socks'];
+ p.name=names[i];p.description=['Adjustable baseball cap','Bucket hat','Silicone wristband','Fabric headband and two wrist sweatbands','Pair of crew socks'][i]+'. Small BW script and gold halo with '+(p.collection==='heart-angel'?'joined Heart Angel wings.':'separate Fallen Angel wings.')+' Material and dimensions subject to sampling.';
+ if(i===2||i===3)p.sizes=['One size'];
+}
+
+// Five matched swimwear concepts in both fabric colours and both wing motifs.
+const swimRows=[[0,186],[186,208],[394,199],[593,209],[802,222]];
+for(const p of window.BW_PRODUCTS.filter(p=>p.category==='swim')){
+ const i=swimOrder.indexOf(getBase(p)), [y,h]=swimRows[i],offset=p.collection==='heart-angel'?768:0;
+ p.asset='swim-matched';p.rect=[offset,y,384,h];p.planned=false;p.fullCollection=false;p.referenceColour=undefined;
+ p.colourViews=Object.fromEntries(['Black','White'].map((c,j)=>{const x=offset+j*384,r=[x,y,384,h];return[c,{asset:p.asset,rect:r,views:{'Front':[x,y,192,h],'Back':[x+192,y,192,h]}}]}));
+ p.fit=(i===0||i===3)?"Men's":"Women's";
+ p.name=['Men’s Swim Trunks','Sporty Bikini Set','Women’s Swimsuit','Men’s Modest Swimwear','Women’s Modest Swimwear'][i];
+ p.description=['Swim trunks with branded waistband and discreet script monogram.','Two-piece sporty bikini with branded underbust and waistband.','Sporty one-piece swimsuit with contrast seam piping and a discreet chest monogram.','Long-sleeve fitted rashguard with matching long swim shorts for greater coverage.','Long-sleeve swim tunic, full-length leggings and matching swim hood for full coverage.'][i]+' '+(p.collection==='heart-angel'?'Silver and crimson wings joined in a heart on the back.':'Separate silver feather and crimson angular wings on the back.')+' Quick-dry swim fabric proposed; composition, fit and any sun-protection rating subject to sampling and testing.';
+ p.wingChoice=false;p.launch='coming';
+}
