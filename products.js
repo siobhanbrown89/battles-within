@@ -168,3 +168,26 @@ for(const p of window.BW_PRODUCTS){
  if(p.colours.length>1&&p.referenceColour)p.colours=[p.referenceColour,...p.colours.filter(c=>c!==p.referenceColour)];
 }
 
+
+// One listing per silhouette/design, with actual fabric-colour variants.
+window.BW_PRODUCT_ALIASES={};
+const unified=[];
+const colourGroups=new Map();
+for(const p of window.BW_PRODUCTS){
+ const single=p.colours.length===1&&/-(black|white)(-|$)/.test(p.id);
+ const key=p.category==='tracksuits'?'track:'+p.asset:single?p.id.replace(/-(black|white)(?=-|$)/,''):'unique:'+p.id;
+ if(!colourGroups.has(key))colourGroups.set(key,[]);
+ colourGroups.get(key).push(p);
+}
+for(const variants of colourGroups.values()){
+ if(variants.length===1){unified.push(variants[0]);continue;}
+ const first=variants.find(p=>p.colours[0]==='Black')||variants[0];
+ const p={...first,colours:['Black','White'],colourViews:{}};
+ for(const v of variants){const c=v.colours[0];p.colourViews[c]={asset:v.asset,rect:v.rect,views:v.views||{}};if(v.id!==p.id)window.BW_PRODUCT_ALIASES[v.id]=p.id;}
+ p.name=p.name.replace(/ — (Black|White) \/ /,' — ').replace(/ [–—] (Black|White)$/,'');
+ p.description=p.description.replace(/\b(?:black|white) denim\b/gi,'denim').replace(/\b(?:Black|White) (base|fabric)\b/g,'Fabric');
+ if(p.trackPair)p.trackPair=p.trackPair.replace(/-(black|white)$/,'');
+ delete p.referenceColour;
+ unified.push(p);
+}
+window.BW_PRODUCTS=unified;

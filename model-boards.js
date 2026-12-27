@@ -1,1 +1,32 @@
 window.BW_VALID_MODEL_BOARDS=['tracksuits','track-love','high-collar','high-love','crop-original','crop-love','crew-original','crew-love'];
+// Exact model-board cells, no guessed asset paths. Character model fronts are
+// shown alongside the original printed artwork; AI-redrawn portraits are excluded.
+window.BW_PRODUCT_MODELS={};
+const modelRows=(asset,rows,height=512,frontOnly=false)=>rows.forEach((ids,row)=>ids.forEach(id=>{window.BW_PRODUCT_MODELS[id]={asset:'model-'+asset,row,height,frontOnly};}));
+modelRows('accessories',[['cap'],['bucket'],['socks']],341);
+modelRows('women-tees',[['women-tee-short'],['women-tee-long']]);
+modelRows('characters-2',[['char-older'],['char-young']],512,true);
+modelRows('characters-4',[['char-arab']],1024,true);
+modelRows('cargo',[['cargo-mens-black'],['cargo-womens-black']]);
+modelRows('characters-1',[['char-locs'],['char-woman']],512,true);
+modelRows('sleepwear',[['pyjama-black'],['gown-black']]);
+modelRows('characters-3',[['char-midwoman'],['char-chinese']],512,true);
+modelRows('signature-tees',[['sig-short'],['sig-long']]);
+modelRows('denim-dress',[['denim-jacket-black'],['dress-black']]);
+modelRows('gym-women',[['gym-bra','gym-legging-black']]);
+Object.assign(window.BW_PRODUCT_MODELS['gym-bra'],{offset:0,cropHeight:235});
+Object.assign(window.BW_PRODUCT_MODELS['gym-legging-black'],{offset:170,cropHeight:342});
+Object.assign(window.BW_PRODUCT_MODELS['denim-jacket-black'],{offset:0,cropHeight:280});
+modelRows('swim',[['swim-trunks-black'],['bikini-black']]);
+Object.assign(window.BW_PRODUCT_MODELS['swim-trunks-black'],{offset:260,cropHeight:252});
+modelRows('gym-crop',[['gym-crop']],1024);
+Object.assign(window.BW_PRODUCT_MODELS['gym-crop'],{offset:0,cropHeight:650});
+modelRows('women-shirts',[['women-shirt']]);
+modelRows('gym-men',[['gym-tee'],['gym-tank']]);
+Object.assign(window.BW_PRODUCT_MODELS['gym-tee'],{offset:0,cropHeight:280});
+Object.assign(window.BW_PRODUCT_MODELS['gym-tank'],{offset:0,cropHeight:280});
+modelRows('women-sleeveless',[['women-sleeveless']],1024);
+Object.assign(window.BW_PRODUCT_MODELS['women-sleeveless'],{offset:0,cropHeight:670});
+modelRows('women-crops',[['women-crop-short'],['women-crop-long']]);
+modelRows('training-shorts',[['gym-shorts']],1024);
+Object.assign(window.BW_PRODUCT_MODELS['gym-shorts'],{offset:430,cropHeight:550});
