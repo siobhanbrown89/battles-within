@@ -259,3 +259,9 @@
 .collection-door{align-self:stretch}
 .collection-door-copy{flex:1 0 auto;align-items:flex-start}
 .collection-door-visual{margin-top:auto;flex:0 0 auto}
+
+/* Invisible Battles: matching front and back garment views in every card. */
+.portrait-duo{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:3/1;overflow:hidden}
+.portrait-duo .crop,.product-media .design-art .portrait-duo .crop{width:50%;flex:0 0 50%;aspect-ratio:3/2}
+.detail-picture .portrait-duo{width:100%;max-width:100%}
+.bag-media .portrait-duo{width:100%}

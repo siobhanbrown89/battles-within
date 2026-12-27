@@ -17,11 +17,12 @@ async function test(frame){
   assert(all('.product-section:nth-child(2) .product-card').slice(0,4).map(x=>x.dataset.card.split('gym-set-')[1]).join(',')==='crop-leggings,racer-leggings,crop-shorts,racer-shorts','Gym order');
   const sections=all('.product-section');
   assert(sections[2].querySelectorAll('.product-card').length===8,'Eight Invisible Battles designs');
-  assert(sections[3].querySelectorAll('.product-card').length===5,'Five swim designs');
+  assert(sections[3].querySelectorAll('.product-card').length===5,'Five swim designs');assert(sections[3].querySelectorAll('.model-media').length===5,'All swimwear has model photography');
   q('.product-open').click();assert(q('#product-dialog').open,'Product viewer');q('[data-variant="colour"][data-value="White"]').click();q('[data-close="product-dialog"]').click();
+  for(const card of [...sections[3].querySelectorAll('.product-card')]){const img=card.querySelector('img');img.loading='eager';await img.decode();assert(img.naturalWidth>0,'Swim model image loaded');}
   await nav('#shop/'+collection+'/accessories');assert(all('.product-card').length===5,'Separate accessories');assert(!all('.future-range').length,'No unrelated sections');
   for(const b of all('.product-open')){b.click();assert(q('#detail-media img'),'Accessory image');q('[data-close="product-dialog"]').click()}
-  await nav('#shop/'+collection+'/characters');assert(all('.product-card').length===8,'Eight portraits');
+  await nav('#shop/'+collection+'/characters');assert(all('.product-card').length===8,'Eight portraits');assert(all('.portrait-duo').length===8&&all('.portrait-duo img').length===16,'Every portrait tee shows both front and back');q('.product-open').click();assert(q('#detail-media .portrait-duo'),'Portrait detail shows both sides');q('[data-close="product-dialog"]').click();
   const imgs=all('.product-card img');for(const img of imgs){img.loading='eager';await img.decode();assert(img.naturalWidth>0,'Portrait image loaded')}
  }
  await nav('#lookbook');await wait(500);for(const b of all('[data-lookbook]')){b.click();assert(q('#lookbook-dialog').open,'Gallery viewer');await q('#lookbook-photo').decode();q('[data-close="lookbook-dialog"]').click()}

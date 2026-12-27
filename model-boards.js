@@ -35,7 +35,16 @@ window.BW_VALID_MODEL_BOARDS=Object.freeze([
 modelRows('gym-set-fallen-men', [['fallen-angel-gym-set-tee-shorts'],['fallen-angel-gym-set-vest-shorts']]);
 modelRows('gym-set-heart-men', [['heart-angel-gym-set-tee-shorts'],['heart-angel-gym-set-vest-shorts']]);
 modelRows('gym-set-fallen-women-shorts',[['fallen-angel-gym-set-crop-shorts'],['fallen-angel-gym-set-racer-shorts']]);
-modelRows('gym-set-heart-women-shorts',[['heart-angel-gym-set-crop-shorts'],['heart-angel-gym-set-racer-shorts']]);
+modelRows('gym-set-heart-women-shorts-v2',[['heart-angel-gym-set-crop-shorts'],['heart-angel-gym-set-racer-shorts']]);
 modelRows('gym-fallen-extras',[['fallen-angel-gym-set-crop-leggings']]);
 modelRows('gym-women',[['fallen-angel-gym-set-racer-leggings']]);
 modelRows('gym-heart-women',[['heart-angel-gym-set-racer-leggings'],['heart-angel-gym-set-crop-leggings']]);
+
+// Both swim ranges use matching front/rear studio model photographs.
+// Keep the garment-only artwork in the detail viewer as a design reference.
+for(const collection of ['heart-angel','fallen-angel']){
+ const swim=window.BW_PRODUCTS.filter(p=>p.collection===collection&&p.category==='swim');
+ const heart=collection==='heart-angel';
+ modelRows(heart?'swim-heart':'swim',swim.slice(0,2).map(p=>[p.id]));
+ modelRows(heart?'swim-heart-extended':'swim-fallen-extended',swim.slice(2).map(p=>[p.id]));
+}
