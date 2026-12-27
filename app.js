@@ -73,8 +73,8 @@ function modelAsset(p){
  if(p.id.startsWith('track-')&&p.wingDesign==='Original Wings')return 'lookbook-street';
  if(p.trackPair)return '';
  if(p.character)return 'lookbook-characters';
- if(p.id.startsWith('sig-'))return 'lookbook-inclusive';
- return ({denim:'lookbook-denim',signature:'lookbook-inclusive',gym:'lookbook-gym',characters:'lookbook-characters',swim:'lookbook-swim',sleepwear:'lookbook-sleep'})[p.category]||'';
+ if(p.id.startsWith('sig-'))return 'lookbook-inclusive-wings';
+ return ({denim:'lookbook-denim',signature:'lookbook-inclusive-wings',gym:'lookbook-gym',characters:'lookbook-characters',swim:'lookbook-swim',sleepwear:'lookbook-sleep'})[p.category]||'';
 }
 function detailMedia(p){
  const cv=p.colourViews?.[selected.colour], views=cv?.views||p.views||{};
