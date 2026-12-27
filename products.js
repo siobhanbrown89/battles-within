@@ -120,3 +120,7 @@ for(const p of window.BW_PRODUCTS.filter(p=>p.wingChoice)){
   ; 
  p.description+=' Wing artwork is positioned on the lateral side seam, not across the front or rear leg panels.';
 }
+
+// Collection 01 launch assortment
+window.BW_CATEGORIES= [['all','All designs'],['tracksuits','Tracksuits'],['gym','Gymwear'],['swim','Swimwear'],['casual','Casual wear'],['denim','Denim'],['sleepwear','Sleepwear'],['dresses','Dresses'],['accessories','Accessories']];
+window.BW_PRODUCTS=window.BW_PRODUCTS.filter(p=>!['cardigans','outerwear'].includes(p.category)&&p.colours.some(c=>c!=='Grey')).map(p=>{p.colours=p.colours.filter(c=>c!=='Grey');if(p.colourViews)delete p.colourViews.Grey;if(p.category==='cropped')p.category='tracksuits';if(['signature','women','cargo','characters'].includes(p.category))p.category='casual';p.description=p.description.replace(/BW (chest crest|crest|chest badge|chest emblem|chest mark)/gi,'BW script monogram');return p;});
