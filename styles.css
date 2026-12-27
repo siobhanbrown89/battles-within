@@ -29,3 +29,6 @@
 @media(max-width:600px){.track-pair{gap:22px}}
 
 .preview-pending{padding:22px;text-align:center;color:#ddd;font-size:13px;line-height:1.55;align-self:center}
+
+
+.reference-colour{position:absolute;bottom:0;left:0;right:0;background:rgba(10,10,10,.88);color:#f5f2ee;padding:6px 8px;font-size:10px;line-height:1.35;text-align:center;letter-spacing:.01em}
