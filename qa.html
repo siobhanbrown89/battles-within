@@ -27,7 +27,13 @@ async function test(frame){
  await nav('#lookbook');await wait(500);for(const b of all('[data-lookbook]')){b.click();assert(q('#lookbook-dialog').open,'Gallery viewer');await q('#lookbook-photo').decode();q('[data-close="lookbook-dialog"]').click()}
  await nav('#story');assert(!q('#story').hidden,'About on home');
  await nav('#movement');assert(!q('#movement').hidden&&q('#home-view').hidden,'Preorder route');
- await nav('#home');assert(all('[data-home-view]').length===6,'Carousel includes gymwear');
+ await nav('#home');assert(!all('[data-home-view],#home-carousel-toggle').length,'No manual carousel options');
+ assert(all('[data-home-slide]').length===12,'Both collections have six matching scenes');
+ assert(w.getComputedStyle(q('.story.about-page .story-art')).position==='static','About photo does not stick on scroll');
+ const carousel=q('#home-model-carousel');const before=carousel.dataset.activeView;
+ await wait(3400);assert(carousel.dataset.activeView!==before,'Carousel advances on its own');
+ assert(all('.door-slide.is-active').length===2,'Collections rotate together');
+ assert(q('.collection-door-visual').getBoundingClientRect().height<=310.5,'Compact collection images');
  const width=frame.clientWidth;assert(d.documentElement.scrollWidth<=width+3,'Horizontal overflow '+d.documentElement.scrollWidth+' > '+width);
  report('PASS '+frame.id+' '+width+'px · matching ranges, colors, tabs, hidden ranges, accessory and portrait images, gallery, About and pre-order routes');
 }
