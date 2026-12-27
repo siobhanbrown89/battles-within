@@ -1,6 +1,6 @@
 /* The approved design language lives here. Product previews are concepts, not stock photography. */
 window.BW_CATEGORIES=[
- ['all','All designs'],['tracksuits','Unisex tracksuits'],['gym','Gymwear'],['cropped','Cropped collection'],['signature','Signature tees'],['women',"Women's wear"],['characters','Invisible Battles'],['denim','Denim jackets'],['sleepwear','Sleepwear'],['swim','Swimwear'],['accessories','Accessories']
+ ['all','All designs'],['tracksuits','Unisex tracksuits'],['gym','Gymwear'],['cropped','Cropped collection'],['signature','Signature tees'],['women',"Women's wear"],['dresses','Dresses'],['cardigans','Cardigans'],['outerwear',"Men’s outdoor coats"],['cargo','Cargo trousers'],['characters','Invisible Battles'],['denim','Denim jackets'],['sleepwear','Sleepwear'],['swim','Swimwear'],['accessories','Accessories']
 ];
 const both=['Black','White','Grey'], sizes=['XS','S','M','L','XL','2XL','3XL'];
 const mark='Small BW chest crest; detailed silver-white feather wing and crimson angular wing on the back. No extra wording on the back.';
@@ -53,9 +53,9 @@ make('denim-jacket-white','Signature Denim Jacket – White','denim','denim',[76
  make('gown-'+colour.toLowerCase(),'Signature Dressing Gown – '+colour,'sleepwear','sleepwear',[x,539,w,476],'Unisex long, soft-look dressing gown with a shawl collar, tie belt, roomy pockets, contrast piping, small BW chest crest and the signature wings across the back. Final material and sizing to be confirmed.',{fit:'Unisex',colours:[colour],views:{'Front':[x,539,half,476],'Back':[x+half,539,w-half,476]}})
  ];
 }),
-make('swim-trunks-black','Men’s Swim Trunks – Black','swim','swim',[18,318,363,653],'Black swim shorts with BATTLES WITHIN across the elastic waistband, front and back. Small BW logo near the front pocket, contrasting wings on the back.',{fit:"Men's",colours:['Black'],views:{'Front':[18,318,363,306],'Back':[18,669,363,302]}}),
-make('swim-trunks-white','Men’s Swim Trunks – White','swim','swim',[419,318,355,653],'White swim shorts with contrast BATTLES WITHIN elastic waistband, front and back, small BW crest and detailed wings on the rear.',{fit:"Men's",colours:['White'],views:{'Front':[419,318,355,306],'Back':[419,669,355,302]}}),
-make('swim-trunks-grey','Men’s Swim Trunks – Grey','swim','grey-secondary',[4,663,383,287],'Charcoal-grey swim shorts with BATTLES WITHIN on the waistband, BW crest at the front and wings across the back.',{fit:"Men's",colours:['Grey'],views:{'Front':[4,663,190,287],'Back':[196,663,191,287]}}),
+make('swim-trunks-black','Men’s Swim Trunks – Black','swim','swim',[18,318,363,653],'Black swim shorts with BATTLES WITHIN across the elastic waistband, front and back. Small BW logo near the front pocket, contrasting wings on the outer sides.',{fit:"Men's",colours:['Black'],views:{'Front':[18,318,363,306],'Back':[18,669,363,302]}}),
+make('swim-trunks-white','Men’s Swim Trunks – White','swim','swim',[419,318,355,653],'White swim shorts with contrast BATTLES WITHIN elastic waistband, front and back, small BW crest and detailed wings on the outer sides.',{fit:"Men's",colours:['White'],views:{'Front':[419,318,355,306],'Back':[419,669,355,302]}}),
+make('swim-trunks-grey','Men’s Swim Trunks – Grey','swim','grey-secondary',[4,663,383,287],'Charcoal-grey swim shorts with BATTLES WITHIN on the waistband, BW crest at the front and wings along the outer sides.',{fit:"Men's",colours:['Grey'],views:{'Front':[4,663,190,287],'Back':[196,663,191,287]}}),
 make('bikini-black','Sporty Bikini Set – Black','swim','swim',[829,300,296,678],'Two-piece bikini with BW chest emblem and split wings across the back of the bottoms. BATTLES WITHIN branded underbust band and waistband.',{fit:"Women's",colours:['Black'],views:{'Front':[829,300,296,330],'Back':[829,667,296,311]}}),
 make('bikini-white','Sporty Bikini Set – White','swim','swim',[1199,300,301,678],'Two-piece white bikini with black/red branded underbust and bottom waistband, BW chest mark and contrasting wings on the back of the bottoms.',{fit:"Women's",colours:['White'],views:{'Front':[1199,300,301,330],'Back':[1199,667,301,311]}}),
 make('bikini-grey','Sporty Bikini Set – Grey','swim','grey-secondary',[399,650,368,295],'Charcoal-grey bikini with BW mark on the chest, contrasting branded underbust and waistbands and detailed wings across the back of the bottoms.',{fit:"Women's",colours:['Grey'],views:{'Front':[399,650,185,295],'Back':[584,650,183,295]}}),
@@ -63,3 +63,60 @@ make('cap','BW Baseball Cap','accessories','accessories',[142,254,555,205],'Adju
 make('bucket','BW Bucket Hat','accessories','accessories',[96,501,627,167],'Bucket hat with front BW crest and detailed wings on the back.',{fit:'Unisex',sizes:['S/M','L/XL'],views:{'Black':[96,501,627,167],'White':[802,501,654,167]}}),
 make('socks','BW Crew Socks','accessories','accessories',[132,725,562,257],'Crew socks featuring the BW mark and one contrasting wing on each sock. No extra lettering.',{fit:'Unisex',sizes:['S/M','L/XL'],colourViews:{Grey:{asset:'grey-secondary',rect:[1165,674,365,268]}},views:{'Black':[132,725,562,257],'White':[835,725,588,257]}})
 ];
+
+// Grey variants are individual approved-colour product concepts, not the black/white board.
+const withGrey=(id,asset,rect,views={})=>{
+ const p=window.BW_PRODUCTS.find(x=>x.id===id);
+ if(!p)throw new Error('Missing grey product: '+id);
+ p.colourViews={...p.colourViews,Grey:{asset,rect,views}};
+};
+for(const id of ['gym-tee','gym-tank','gym-bra','gym-crop']){
+ const p=window.BW_PRODUCTS.find(x=>x.id===id);
+ withGrey(id,'grey-gym',p.rect,p.views);
+}
+const greyWomen=[
+ ['women-crop-long',[15,108,490,339]],
+ ['women-tee-short',[522,104,490,339]],
+ ['women-tee-long',[1033,104,492,339]],
+ ['women-shirt',[15,588,490,360]],
+ ['women-sleeveless',[532,615,473,282]],
+ ['bucket',[1035,651,490,209]]
+];
+for(const [id,[x,y,w,h]] of greyWomen){const half=Math.floor(w/2);withGrey(id,'grey-womens',[x,y,w,h],{'Front':[x,y,half,h],'Back':[x+half,y,w-half,h]});}
+for(const p of window.BW_PRODUCTS.filter(p=>p.character)){
+ withGrey(p.id,'grey-characters',p.rect,{'Front – round neck':[19,215,322,331],'Front – V-neck':[31,582,316,367],'Back artwork':p.rect});
+}
+// On any grey front/back board, maintain its own views rather than show a different colour.
+for(const p of window.BW_PRODUCTS){const cv=p.colourViews?.Grey;if(cv&&!Object.keys(cv.views||{}).length){const [x,y,w,h]=cv.rect;const half=Math.floor(w/2);cv.views={'Front':[x,y,half,h],'Back':[x+half,y,w-half,h]};}}
+const legIds=['track-black','track-white','track-grey','high-collar-black','high-collar-white','high-collar-grey','crop-track-black','crop-track-white','crop-track-grey','gym-shorts','gym-legging-black','gym-legging-white','gym-legging-grey','pyjama-black','pyjama-white','pyjama-grey','swim-trunks-black','swim-trunks-white','swim-trunks-grey'];
+for(const p of window.BW_PRODUCTS.filter(p=>legIds.includes(p.id))){p.wingChoice=true;p.description+=' The default has a separate silver-white angel wing on the left outer-back leg and a crimson devil wing on the right. The alternative places both wings together on one outer-back leg. Fronts remain clean.';}
+
+// New lifestyle silhouettes. The catalog views use three coordinated fabric colourways.
+for(const [i,colour] of both.entries()){
+ const x=i*512,w=512,half=256;
+ for(const [slug,name,category,asset,y,h,desc,fit] of [
+  ['dress','Signature T-shirt Dress','dresses','dresses',320,595,'Relaxed knee-length short-sleeve crew-neck dress. Small BW right-breast crest and detailed silver-white and crimson split wing artwork on the back. No large front print.',"Women's"],
+  ['cardigan','Longline Button-Front Cardigan','cardigans','cardigans',425,530,'Longline V-neck cardigan with button front, ribbed cuffs and patch pockets. Discreet BW crest on the right breast and detailed white feather and red angular wings on the back.',"Women's"],
+  ['outdoor-coat',"Men’s Hooded Outdoor Coat",'outerwear','outdoor',209,480,'Quilted zip-up hooded coat with a rounded horn-free hood, high collar, side zip pockets, subtle contrast piping and a small BW right-chest crest. Large detailed split wings across the back. Weather-performance specifications are not yet confirmed.',"Men's"]
+ ])window.BW_PRODUCTS.push(make(slug+'-'+colour.toLowerCase(),name+' – '+colour,category,asset,[x,y,w,h],desc,{colours:[colour],fit,views:{Front:[x,y,half,h],Back:[x+half,y,half,h]}}));
+ const cx=[144,601,1050][i],cw=[446,445,458][i],chalf=Math.floor(cw/2);
+ for(const [fit,slug,y,h,description] of [["Men's",'mens',190,374,'Relaxed straight-leg utility cargo trousers with thigh cargo pockets.'],["Women's",'womens',579,429,'High-rise relaxed utility cargo trousers with thigh cargo pockets.']]){
+  window.BW_PRODUCTS.push(make('cargo-'+slug+'-'+colour.toLowerCase(),fit+' Cargo Trousers – '+colour,'cargo','cargo',[cx,y,cw,h],description+' Small right front pocket BW crest. Select split wings (one angel and one devil wing on opposite outer-side seams) or both wings together on one outer-side seam. The front and rear panels remain clear.',{colours:[colour],fit,wingChoice:true,views:{Front:[cx,y,chalf,h],Back:[cx+chalf,y,cw-chalf,h]}}));
+ }
+}
+// The outer side seam—not the rear panel—is the production placement.
+for(const p of window.BW_PRODUCTS.filter(p=>p.wingChoice)){
+ p.description=p.description
+  .replace(/outer-back side seams/gi,'outer side seams')
+  .replace(/outer-back leg seams/gi,'outer side seams')
+  .replace(/outer-back seams/gi,'outer side seams')
+  .replace(/outer-back leg/gi,'outer side of the leg')
+  .replace(/outer-back legs/gi,'outer sides of the legs')
+  .replace(/outer-back side/gi,'outer side')
+  .replace(/outer-back/gi,'outer side')
+  .replace(/wrapping mostly towards the back of the legs/gi,'centered directly over the outer side seams')
+  .replace(/towards the back/gi,'centered over the outer side seam')
+  .replace(/toward the outer side seams/gi,'directly on the outer side seams')
+  ; 
+ p.description+=' Wing artwork is positioned on the lateral side seam, not across the front or rear leg panels.';
+}

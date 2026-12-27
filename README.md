@@ -11,7 +11,7 @@ Open `index.html` in a browser, or serve this folder with `python3 -m http.serve
 - Core fabric colours black, white and grey, with crimson artwork. Denim jackets are black or white only. Alternative tracksuit accents are request preferences, not confirmed stock.
 - Editorial lookbook featuring fictional young adult models, with styled views in relevant product galleries.
 - Product detail gallery, collection/search/colour filters, size and neckline preferences and a local saved bag with a downloadable selection.
-- Wing artwork wraps mostly around the outer-back leg seams instead of covering front and back; cropped collection explores a heart-shaped connection between the two wings. Updated gym rear waistband branding; tracksuit trouser cuffs retained; denim jacket back wings; branded men's swim-short waistbands and bikini top/bottom bands.
+- Wing artwork belongs directly on the lateral outer side seams, with selectable split-wing and one-side combined-wing placements. Front and rear leg panels remain clear; cropped collection explores a heart-shaped connection between the two wings. Updated gym rear waistband branding; tracksuit trouser cuffs retained; denim jacket back wings; branded men's swim-short waistbands and bikini top/bottom bands.
 - No payments, pricing, orders, customer data submission, shipping claims or inventory are live. Final artwork and supplier sizing/material specifications must be approved before production. All portraits are fictional.
 
 Images in `assets/` are AI-generated mock-up boards. Individual product tiles are non-destructive on-page views of those boards; colour/neckline variants may not have separate mock-ups yet. Replace with approved product photography as samples become available.
@@ -22,3 +22,5 @@ Images in `assets/` are AI-generated mock-up boards. Individual product tiles ar
 3. Connect a secure commerce backend, checkout, orders, stock, shipping and tax configuration.
 4. Add verified company contact details, privacy and consumer terms, delivery/returns information, consent controls if needed.
 5. Test on real mobile devices and deploy on the chosen domain.
+
+The expanded collection includes T-shirt dresses, longline cardigans, hooded outdoor coats, and men's and women's cargo trousers in black, white and grey. The flat illustrations and lateral side-seam placement study are the specification; AI fashion model images are styling studies, not exact photographs of produced garments.
