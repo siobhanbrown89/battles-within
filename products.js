@@ -124,3 +124,46 @@ for(const p of window.BW_PRODUCTS.filter(p=>p.wingChoice)){
 // Collection 01 launch assortment
 window.BW_CATEGORIES= [['all','All designs'],['tracksuits','Tracksuits'],['gym','Gymwear'],['swim','Swimwear'],['casual','Casual wear'],['denim','Denim'],['sleepwear','Sleepwear'],['dresses','Dresses'],['accessories','Accessories']];
 window.BW_PRODUCTS=window.BW_PRODUCTS.filter(p=>!['cardigans','outerwear'].includes(p.category)&&p.colours.some(c=>c!=='Grey')).map(p=>{p.colours=p.colours.filter(c=>c!=='Grey');if(p.colourViews)delete p.colourViews.Grey;if(p.category==='cropped')p.category='tracksuits';if(['signature','women','cargo','characters'].includes(p.category))p.category='casual';p.description=p.description.replace(/BW (chest crest|crest|chest badge|chest emblem|chest mark)/gi,'BW script monogram');return p;});
+
+// Collection 01 — 4 silhouettes × 2 fabric colours × 2 distinct wing designs.
+// Retain the original product IDs for existing saved selections.
+const trackSilhouettes=[
+ {id:'track',name:'Signature Tracksuit',fit:'Unisex',original:'tracksuits',love:'track-love',rects:[[38,244,700,731],[780,244,720,731]],detail:'Full-length pullover hoodie and matching joggers with signature branded drawstrings.'},
+ {id:'high-collar',name:'High-Collar Tracksuit',fit:'Unisex',original:'high-collar',love:'high-love',rects:[[8,163,502,835],[510,163,512,835]],detail:'High zip-up collar, rounded hood, zip pockets and contrast seam piping with matching joggers.'},
+ {id:'crop-track',name:'Cropped Hoodie Tracksuit',fit:"Women's",original:'crop-original',love:'crop-love',rects:[[68,160,700,840],[768,160,710,840]],detail:'Women’s cropped pullover hoodie with matching full-length cuffed joggers.'},
+ {id:'crop-jumper',name:'Cropped Jumper Tracksuit',fit:"Women's",original:'crew-original',love:'crew-love',rects:[[38,160,722,840],[768,160,730,840]],detail:'Women’s cropped crew-neck jumper and matching full-length cuffed joggers.'}
+];
+const trackMatrix=trackSilhouettes.flatMap(s=>['Black','White'].flatMap((colour,i)=>['Original Wings','Love Wings'].map((wing,j)=>{
+  const rect=s.rects[i], [x,y,w,h]=rect, half=Math.floor(w/2), base=s.id+'-'+colour.toLowerCase();
+  return make(base+(s.id.startsWith('crop-')?(j?'':'-original'):(j?'-love':'')),s.name+' — '+colour+' / '+wing,'tracksuits',j?s.love:s.original,rect,
+    s.detail+' Red script B and contrasting W monogram with a gold halo on the chest and front pocket. '+(j?'The silver angel wing and crimson devil wing form the Love Wings heart silhouette on the back.':'The original separate silver angel wing and crimson devil wing sit side by side on the back.')+' Signature wings follow the outer side seams of the joggers; BATTLES WITHIN lettering remains at the cuffs.',
+    {colours:[colour],fit:s.fit,views:{'Front':[x,y,half,h],'Back':[x+half,y,w-half,h]},custom:true,wingChoice:true,wingDesign:wing,trackPair:base,fullCollection:false});
+})));
+window.BW_PRODUCTS=[...trackMatrix,...window.BW_PRODUCTS.filter(p=>p.category!=='tracksuits')];
+for(const p of window.BW_PRODUCTS.filter(p=>p.id==='gym-shorts'||p.id.startsWith('swim-trunks-'))){
+  p.fit="Men's"; p.wingChoice=false;
+  p.description='Men’s '+(p.category==='swim'?'swim':'training')+' shorts. Small BW script monogram with gold halo near the front pocket. Silver-white angel wing and crimson devil wing cover the reverse and wrap around the outer sides; the main front panels remain clear. BATTLES WITHIN on the '+(p.category==='swim'?'front and rear waistband.':'rear waistband.');
+}
+
+// Explicit colour views where both existing illustrations are available.
+const colourPair=(id,asset,black,white)=>{
+ const p=window.BW_PRODUCTS.find(x=>x.id===id); if(!p)return;
+ p.colourViews=Object.fromEntries([['Black',black],['White',white]].map(([colour,rect])=>{
+   const [x,y,w,h]=rect, half=Math.floor(w/2);
+   return [colour,{asset,rect,views:{Front:[x,y,half,h],Back:[x+half,y,w-half,h]}}];
+ }));
+};
+colourPair('sig-short','tops',[7,268,373,284],[391,268,374,284]);
+colourPair('sig-long','tops',[778,268,365,284],[1157,268,369,284]);
+colourPair('cap','accessories',[142,254,555,205],[831,254,581,205]);
+colourPair('bucket','accessories',[96,501,627,167],[802,501,654,167]);
+colourPair('socks','accessories',[132,725,562,257],[835,725,588,257]);
+colourPair('gym-shorts','training-shorts',[24,411,734,440],[778,411,734,440]);
+const training=window.BW_PRODUCTS.find(p=>p.id==='gym-shorts');
+training.asset='training-shorts'; training.rect=training.colourViews.Black.rect; training.views=training.colourViews.Black.views;
+// Distinguish a genuine colour-specific reference from an unpictured preference.
+const whiteReference=new Set(['gym-tank','gym-crop','women-crop-long','women-tee-long','char-older','char-midwoman','char-arab']);
+for(const p of window.BW_PRODUCTS){
+ if(p.colours.length>1&&!p.colourViews?.White)p.referenceColour=whiteReference.has(p.id)?'White':'Black';
+ if(p.colours.length>1&&p.referenceColour)p.colours=[p.referenceColour,...p.colours.filter(c=>c!==p.referenceColour)];
+}

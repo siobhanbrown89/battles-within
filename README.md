@@ -24,3 +24,6 @@ Images in `assets/` are AI-generated mock-up boards. Individual product tiles ar
 5. Test on real mobile devices and deploy on the chosen domain.
 
 The expanded collection includes T-shirt dresses, longline cardigans, hooded outdoor coats, and men's and women's cargo trousers in black, white and grey. The flat illustrations and lateral side-seam placement study are the specification; AI fashion model images are styling studies, not exact photographs of produced garments.
+
+## Tracksuit range
+The 16 black-and-white tracksuit variations are four silhouettes (signature pullover, high collar zip, women's cropped hoodie set and women's cropped crew-neck jumper set), two colours, and two distinct wing patterns. The Love Wings card is directly under its matching Original Wings card on every viewport. Cropped entries represent complete two-piece sets. Men’s training and swim shorts have wings on their reverse and outer sides. A colour preference for which an exact illustration has not been supplied is labelled as such instead of displaying the wrong colour.

@@ -23,3 +23,9 @@
 @media(max-width:750px){.lookbook-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:10px}.lookbook-card{min-width:0}.lookbook-caption{gap:5px;align-items:flex-start;flex-direction:column}.lookbook-caption h3{font-size:14px}.lookbook-caption button{font-size:13px}}
 
 .wing-placement{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,4vw,65px);align-items:center;padding:32px 5%;border-bottom:1px solid var(--border)}.wing-placement .lookbook-image{border:1px solid var(--border)}.wing-placement img{display:block;width:100%;height:auto}.wing-placement h2{font:normal clamp(30px,3.5vw,48px)/1.1 var(--display);margin:0 0 14px}.wing-placement p{font-size:1rem;color:var(--muted);line-height:1.55;margin-bottom:14px}.wing-placement .section-note{text-align:left;font-size:.875rem}.wing-placement .button{margin-top:8px}@media(max-width:750px){.wing-placement{grid-template-columns:1fr;padding:24px 4%;gap:20px}}
+
+/* Each Love Wings card remains immediately beneath its Original Wings counterpart. */
+.track-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:25px;align-content:start;min-width:0;}
+@media(max-width:600px){.track-pair{gap:22px}}
+
+.preview-pending{padding:22px;text-align:center;color:#ddd;font-size:13px;line-height:1.55;align-self:center}
