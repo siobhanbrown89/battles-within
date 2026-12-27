@@ -129,9 +129,9 @@ window.BW_PRODUCTS=window.BW_PRODUCTS.filter(p=>!['cardigans','outerwear'].inclu
 // Retain the original product IDs for existing saved selections.
 const trackSilhouettes=[
  {id:'track',name:'Signature Tracksuit',fit:'Unisex',original:'tracksuits',love:'track-love',rects:[[38,244,700,731],[780,244,720,731]],detail:'Full-length pullover hoodie and matching joggers with signature branded drawstrings.'},
- {id:'high-collar',name:'High-Collar Tracksuit',fit:'Unisex',original:'high-collar',love:'high-love',rects:[[8,163,502,835],[510,163,512,835]],detail:'High zip-up collar, rounded hood, zip pockets and contrast seam piping with matching joggers.'},
- {id:'crop-track',name:'Cropped Hoodie Tracksuit',fit:"Women's",original:'crop-original',love:'crop-love',rects:[[68,160,700,840],[768,160,710,840]],detail:'Women’s cropped pullover hoodie with matching full-length cuffed joggers.'},
- {id:'crop-jumper',name:'Cropped Jumper Tracksuit',fit:"Women's",original:'crew-original',love:'crew-love',rects:[[38,160,722,840],[768,160,730,840]],detail:'Women’s cropped crew-neck jumper and matching full-length cuffed joggers.'}
+ {id:'high-collar',name:'High-Collar Tracksuit',fit:'Unisex',original:'high-collar',love:'high-love',rects:[[8,163,502,835],[510,163,512,835]],detail:'High zip-up collar that closes over the chin, rounded hood, zip pockets and contrast seam piping with matching joggers.'},
+ {id:'crop-track',name:'Cropped Hoodie Tracksuit',fit:"Women's",original:'crop-original',love:'crop-love',rects:[[68,160,700,840],[768,160,710,840]],detail:'Women’s short cropped pullover hoodie finishing at the lower ribs, leaving a visible gap above matching high-waisted full-length cuffed joggers.'},
+ {id:'crop-jumper',name:'Cropped Jumper Tracksuit',fit:"Women's",original:'crew-original',love:'crew-love',rects:[[38,160,722,840],[768,160,730,840]],detail:'Women’s fitted, body-skimming cropped crew-neck jumper finishing at the lower ribs, leaving a visible gap above matching high-waisted full-length cuffed joggers.'}
 ];
 const trackMatrix=trackSilhouettes.flatMap(s=>['Black','White'].flatMap((colour,i)=>['Original Wings','Love Wings'].map((wing,j)=>{
   const rect=s.rects[i], [x,y,w,h]=rect, half=Math.floor(w/2), base=s.id+'-'+colour.toLowerCase();
