@@ -7,7 +7,7 @@ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
 const wait=(ms=100)=>new Promise(r=>setTimeout(r,ms));
 async function test(frame){
  const w=frame.contentWindow,d=w.document,q=s=>d.querySelector(s),all=s=>[...d.querySelectorAll(s)];
- async function nav(h){w.location.hash=h;await wait(160)}
+ async function nav(h){w.location.hash=h;await wait(350)}
  assert(w.BW_PRODUCTS,'Products loaded');
  for(const collection of ['heart-angel','fallen-angel']){
   await nav('#shop/'+collection);

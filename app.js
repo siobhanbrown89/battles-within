@@ -52,11 +52,11 @@ function productCard(p){
  const colour=colourFor(p),m=productModel(p,colour);
  return '<article class="product-card" data-card="'+p.id+'"><button class="product-open" type="button" data-product="'+p.id+'" aria-label="View '+escape(p.name)+' in '+colourLabel(colour)+'"><div class="product-media'+(m?' model-media':' artwork-media')+'">'+cataloguePreview(p,colour)+'</div><div class="product-copy"><div class="product-category">'+escape(p.sharedLine?'Invisible Battles':collectionLabel(p))+(fitFor(p)?' / '+fitMarkup(p):'')+'</div><h3 class="product-name">'+genderMarkup(p.name)+'</h3><div class="product-price">'+formatPrice(p)+'</div><div class="product-launch '+(p.launch==='preorder'?'launch-first':'')+'">'+launchLabel(p)+'</div></div></button><div class="product-info"><span>'+colourLabel(colour)+' · '+p.colours.length+' colours</span>'+swatches(p,colour)+'</div></article>';
 }
-const futureCategories=window.BW_FUTURE_CATEGORIES;
-const futureIds=new Set(futureCategories.map(([id])=>id));
+const displayFutureCategories=window.BW_FUTURE_CATEGORIES;
+const futureIds=new Set(displayFutureCategories.map(([id])=>id));
 const activeCategories=categories.filter(([id])=>!futureIds.has(id));
 function futureSections(cat='all'){
- return '<div class="future-list">'+futureCategories.filter(([id])=>cat==='all'||id===cat).map(([id,label])=>'<details class="future-range"><summary>'+escape(label)+'<span>Coming soon</span></summary><p>Coming soon. Details will be announced when the range is ready.</p></details>').join('')+'</div>';
+ return '<div class="future-list">'+displayFutureCategories.filter(([id])=>cat==='all'||id===cat).map(([id,label])=>'<details class="future-range"><summary>'+escape(label)+'<span>Coming soon</span></summary><p>Coming soon. Details will be announced when the range is ready.</p></details>').join('')+'</div>';
 }
 function productSections(list){
  return activeCategories.filter(([id])=>id!=='all'&&list.some(p=>p.category===id)).map(([id,label])=>{
