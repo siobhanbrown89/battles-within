@@ -6,10 +6,11 @@ A responsive, static, pre-launch ecommerce catalogue for Battles Within. No depe
 Open `index.html` in a browser, or serve this folder with `python3 -m http.server 8000`. For Vercel choose framework preset **Other** and use the project root; no build or install command is required. A GitHub Pages branch deployment can also serve it if enabled on the repository.
 
 ## Scope
-- Unisex tracksuits, cropped jumpers and cropped tracksuits, training shorts, gym tops and leggings, signature tees (long/short sleeve, round/V-neck), women's tees/crop tops/shirts, seven fictional teen character prints, denim, swimwear, hats and socks.
-- Core colours black, white and crimson. Alternative tracksuit accents are request preferences, not confirmed stock.
+- New separate high-collar hooded tracksuits (an original design, retaining the ordinary tracksuits); pyjama sets and dressing gowns. No denim trousers.
+- Unisex tracksuits, cropped jumpers and cropped tracksuits, training shorts, gym tops and leggings, signature tees (long/short sleeve, round/V-neck), women's tees/crop tops/shirts, seven fictional teen character prints, denim jackets, sleepwear, swimwear, hats and socks.
+- Core fabric colours black, white and grey, with crimson artwork. Denim jackets are black or white only. Alternative tracksuit accents are request preferences, not confirmed stock.
 - Product detail gallery, collection/search/colour filters, size and neckline preferences and a local saved bag with a downloadable selection.
-- Wing artwork wraps mostly around the outer-back leg seams instead of covering front and back; cropped collection explores a heart-shaped connection between the two wings. Updated gym rear waistband branding; tracksuit trouser cuffs retained; denim back pocket lettering; branded men's swim-short waistbands and bikini top/bottom bands.
+- Wing artwork wraps mostly around the outer-back leg seams instead of covering front and back; cropped collection explores a heart-shaped connection between the two wings. Updated gym rear waistband branding; tracksuit trouser cuffs retained; denim jacket back wings; branded men's swim-short waistbands and bikini top/bottom bands.
 - No payments, pricing, orders, customer data submission, shipping claims or inventory are live. Final artwork and supplier sizing/material specifications must be approved before production. All portraits are fictional.
 
 Images in `assets/` are AI-generated mock-up boards. Individual product tiles are non-destructive on-page views of those boards; colour/neckline variants may not have separate mock-ups yet. Replace with approved product photography as samples become available.

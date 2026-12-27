@@ -6,3 +6,7 @@
 /* Nine collection links: balanced rows on wide screens. */
 @media(min-width:751px){.collection-links{grid-template-columns:repeat(3,1fr)}.collection-links button:nth-child(n){border-right:1px solid var(--border);border-bottom:1px solid var(--border)}.collection-links button:nth-child(3n){border-right:0}.collection-links button:nth-last-child(-n+3){border-bottom:0}}
 @media(max-width:750px){.collection-links button:last-child{grid-column:1/-1;border-right:0}}
+
+.swatch.grey{background:#868686}
+@media(min-width:751px){.collection-links{grid-template-columns:repeat(5,1fr)}.collection-links button:nth-child(n){border-right:1px solid var(--border);border-bottom:1px solid var(--border)}.collection-links button:nth-child(5n){border-right:0}.collection-links button:nth-last-child(-n+5){border-bottom:0}}
+@media(max-width:750px){.collection-links button:last-child{grid-column:auto}.collection-links button:nth-child(n){border-bottom:1px solid var(--border)}.collection-links button:nth-last-child(-n+2){border-bottom:0}}
