@@ -239,3 +239,31 @@ window.BW_PRODUCTS.push(...mirrored);
 for(const [id,name,category,price,description] of pendingRange){
  for(const collection of ['fallen-angel','heart-angel'])window.BW_PRODUCTS.push(planned(collection+'-'+id,name,category,price,collection,description));
 }
+
+// Both collections release the exact same garment ranges at the same time.
+// A planned image is separate from launch availability.
+for (const p of window.BW_PRODUCTS) {
+ p.launch=['tracksuits','gym'].includes(p.category)?'preorder':'coming';
+ p.colours=["Black","White"];
+ if(p.category==='gym' && p.planned){
+  if(p.id.endsWith('hot-pants')){
+   p.fit="Women's";
+   p.description='Fitted training hot pants with a small BW hip emblem and collection-specific wing detailing. Proposed fit and fabric are subject to sampling.';
+  }else{
+   const source=window.BW_PRODUCTS.find(x=>'heart-'+x.id===p.id);
+   p.description=(source?.description||'Training wear designed for movement.').replace(/detailed silver-white feather wing and crimson angular wing on the back/gi,'silver-white feather and crimson angular wings joined in a heart on the back')+' Heart Angel edition.';
+  }
+ }
+}
+
+// Keep the product options in corresponding Heart Angel listings as well.
+// Garment artwork is independent; never copy the other collection's image.
+for (const p of window.BW_PRODUCTS.filter(p=>p.collection==='heart-angel'&&p.category!=='tracksuits'&&p.planned)) {
+ const base=window.BW_PRODUCTS.find(x=>x.collection==='fallen-angel'&&('heart-'+x.id===p.id||x.id.replace(/^fallen-angel-/,'heart-angel-')===p.id));
+ if(!base)continue;
+ for(const key of ['neck','wingChoice','custom'])if(base[key]!==undefined)p[key]=base[key];
+ if(p.category!=='gym'){
+  const illustration = 'Heart Angel edition with collection-specific heart-wing detailing. Final artwork, fit and fabric are subject to sampling.';
+  p.description=base.description.replace(/detailed silver-white feather wing and crimson angular wing on the back/gi,'a silver-white feather wing and crimson angular wing joined in a heart on the back').replace(/separate silver angel wing and crimson devil wing/gi,'joined silver angel and crimson devil wings')+' '+illustration;
+ }
+}
