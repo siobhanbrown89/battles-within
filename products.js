@@ -387,13 +387,13 @@ for(const p of window.BW_PRODUCTS.filter(p=>p.category==='kids')){
 }
 
 /* Placement revision: collection-specific design previews and selectable trouser options. */
-window.BW_ASSET_WIDTHS={'kids-collection':1774,'kids-pocket-v2':1774,'kids-wings-v2':1774,'mens-gym-swim-v2':1261,'jogger-options-v2':1774};
+window.BW_ASSET_WIDTHS={'kids-collection':1774,'kids-pocket-v2':1774,'kids-wings-v2':1774,'mens-gym-swim-logo-v3':1254,'jogger-options-v2':1774};
 const placementSheet=(asset,xs,ys,col,row)=>{
  const x=xs[col]+2,y=ys[row]+2,w=xs[col+1]-xs[col]-4,h=ys[row+1]-ys[row]-4,m=Math.floor(w/2);
  return {asset,rect:[x,y,w,h],views:{Front:[x,y,m,h],Back:[x+m,y,w-m,h]}};
 };
 const wideX=[0,443,887,1330,1774],wideY=[0,443,887];
-const menX=[0,315,630,945,1261],menY=[0,315,630,945,1247];
+const menX=[0,313,626,940,1254],menY=[0,313,627,940,1254];
 const legOptionNames=['Wings down outer legs','Rear-pocket emblem'];
 const variantPair=fn=>Object.fromEntries(['Black','White'].map((colour,i)=>[colour,fn(i)]));
 const usePlacement=(p,variants)=>{
@@ -422,7 +422,7 @@ for(const p of window.BW_PRODUCTS){
  }
  if((p.category==='gym'&&p.fit==="Men's")||(p.category==='swim'&&p.fit==="Men's")){
   const col=p.category==='gym'?(p.id.endsWith('tee-shorts')?0:1):p.id.includes('modest-men')?2:3;
-  usePlacement(p,variantPair(i=>placementSheet('mens-gym-swim-v2',menX,menY,col,(heart?0:2)+i)));
+  usePlacement(p,variantPair(i=>placementSheet('mens-gym-swim-logo-v3',menX,menY,col,(heart?0:2)+i)));
   if(p.category==='gym'){
    p.description=(col===0?'Fitted short sleeve training T-shirt':'Sleeveless fitted training vest')+' and matching knee-length training shorts. Large wings on the top back; discreet BW chest logo. Shorts have a single rear patch pocket with a small collection emblem and plain front panels except a small BW logo. '+motif+' Fabric and artwork subject to sampling.';
   }else{
