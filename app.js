@@ -70,7 +70,7 @@ function futureSections(cat='all'){
 function productSections(list){
  return activeCategories.filter(([id])=>id!=='all'&&list.some(p=>p.category===id)).map(([id,label])=>{
   const found=list.filter(p=>p.category===id);
-  const release=['gym','tracksuits','characters'].includes(id);
+  const release=['gym','tracksuits','characters','kids'].includes(id);
   return '<section class="product-section"><div class="category-banner'+(release?' release-banner':'')+'"><h3>'+escape(label)+'</h3><span>'+(release?'Pre-order interest':'Coming soon · February 2027')+'</span></div><div class="category-grid">'+found.map(productCard).join('')+'</div></section>';
  }).join('');
 }
