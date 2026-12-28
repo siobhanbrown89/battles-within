@@ -18,7 +18,7 @@ const genderMarkup=text=>String(text).split(/(\b(?:unisex|women(?:['’]s|s)?|me
 // Use the catalogue's approved fit, or an explicitly gendered product title; do not guess unspecified fits.
 const fitFor=p=>p.fit||p.name.match(/^(Unisex|Women['’]s|Men['’]s)\b/i)?.[0]||'';
 const fitMarkup=p=>fitFor(p)?genderMarkup(fitFor(p)):'';
-function crop(p,rect=p.rect,asset=p.asset){if(!rect||!asset)return '<div class="pending-image"><span>Design preview coming soon</span></div>';const [x,y,w,h]=rect;return '<div class="crop" style="--ratio:'+w/h+';--iw:'+1536/w*100+'%;--ix:'+(-x/w*100)+'%;--iy:'+(-y/h*100)+'%"><img loading="lazy" decoding="async" src="assets/'+asset+'.webp" alt="'+escape(p.name)+' design preview"></div>'}
+function crop(p,rect=p.rect,asset=p.asset){if(!rect||!asset)return '<div class="pending-image"><span>Design preview coming soon</span></div>';const [x,y,w,h]=rect;return '<div class="crop" style="--ratio:'+w/h+';--iw:'+(asset==='kids-collection'?1774:1536)/w*100+'%;--ix:'+(-x/w*100)+'%;--iy:'+(-y/h*100)+'%"><img loading="lazy" decoding="async" src="assets/'+asset+'.webp" alt="'+escape(p.name)+' design preview"></div>'}
 function portraitFront(p,colour,neck='Round neck'){
  return crop(p,[colour==='White'?768:0,neck==='V-neck'?512:0,768,512],'invisible-fronts').replace(' design preview',' front view');
 }

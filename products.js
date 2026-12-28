@@ -369,6 +369,19 @@ for(const p of window.BW_PRODUCTS.filter(p=>p.category==='swim')){
 window.BW_CATEGORIES.splice(window.BW_CATEGORIES.findIndex(c=>c[0]==='accessories'),0,['kids','Mini Battles · Kids']);
 for(const collection of ['heart-angel','fallen-angel']){
  const wing=collection==='heart-angel'?'Silver and crimson wings joined in a heart.':'Separate silver angel and crimson devil wings.';
- const common={collection,category:'kids',fit:'Unisex',colours:['Black','White'],sizes:['3–4 years','5–6 years','7–8 years','9–10 years','11–12 years','13–14 years'],launch:'preorder',planned:true,defaultColour:'Black'};
- window.BW_PRODUCTS.push({...common,id:collection+'-kids-tracksuit',name:'Kids’ Unisex Tracksuit',price:44.99,description:'Matching hoodie and joggers with discreet BW halo emblem and signature wings on the back and legs. '+wing+' Child-specific fit and artwork subject to sampling.'},{...common,id:collection+'-kids-swimsuit',name:'Kids’ Unisex UV Swim Costume',price:29.99,description:'Long-sleeved full-coverage swimming costume with discreet BW halo emblem and signature back wings. '+wing+' Target UPF 50+ fabric; sun protection rating is not yet tested or certified. Final fit and fabric subject to sampling.'});
+ const common={collection,category:'kids',fit:'Unisex',colours:['Black','White'],sizes:['3–4 years','5–6 years','7–8 years','9–10 years','11–12 years','13–14 years'],launch:'preorder',planned:false,fullCollection:false,defaultColour:'Black'};
+ window.BW_PRODUCTS.push({...common,id:collection+'-kids-tracksuit',name:'Kids’ Unisex Tracksuit',price:44.99,description:'Matching hoodie and joggers with discreet BW halo emblem and signature wings on the back and legs. '+wing+' Child-specific fit and artwork subject to sampling.'},{...common,id:collection+'-kids-swimsuit',name:'Kids’ Unisex UV Swim Costume',price:29.99,description:'Long-sleeved high-neck rashguard and matching knee-length swim shorts, with discreet BW halo emblem and small wing emblem on the upper back. '+wing+' Target UPF 50+ fabric; sun protection rating is not yet tested or certified. Final fit and fabric subject to sampling.'});
+}
+
+/* Real collection-specific children's concept boards. */
+for(const p of window.BW_PRODUCTS.filter(p=>p.category==='kids')){
+ const col=(p.id.endsWith('swimsuit')?2:0)+(p.collection==='fallen-angel'?1:0);
+ const boundaries=[0,443,887,1330,1774], rows=[0,443,887];
+ p.asset='kids-collection';p.planned=false;p.fullCollection=false;
+ p.colourViews=Object.fromEntries(['Black','White'].map((colour,j)=>{
+  const x=boundaries[col]+2,y=rows[j]+2,w=boundaries[col+1]-boundaries[col]-4,h=rows[j+1]-rows[j]-4;
+  const m=Math.floor(w/2);
+  return [colour,{asset:p.asset,rect:[x,y,w,h],views:{'Front':[x,y,m,h],'Back':[x+m,y,w-m,h]}}];
+ }));
+ p.rect=p.colourViews.Black.rect;
 }
