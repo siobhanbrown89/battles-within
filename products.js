@@ -385,3 +385,56 @@ for(const p of window.BW_PRODUCTS.filter(p=>p.category==='kids')){
  }));
  p.rect=p.colourViews.Black.rect;
 }
+
+/* Placement revision: collection-specific design previews and selectable trouser options. */
+window.BW_ASSET_WIDTHS={'kids-collection':1774,'kids-pocket-v2':1774,'kids-wings-v2':1774,'mens-gym-swim-v2':1261,'jogger-options-v2':1774};
+const placementSheet=(asset,xs,ys,col,row)=>{
+ const x=xs[col]+2,y=ys[row]+2,w=xs[col+1]-xs[col]-4,h=ys[row+1]-ys[row]-4,m=Math.floor(w/2);
+ return {asset,rect:[x,y,w,h],views:{Front:[x,y,m,h],Back:[x+m,y,w-m,h]}};
+};
+const wideX=[0,443,887,1330,1774],wideY=[0,443,887];
+const menX=[0,315,630,945,1261],menY=[0,315,630,945,1247];
+const legOptionNames=['Wings down outer legs','Rear-pocket emblem'];
+const variantPair=fn=>Object.fromEntries(['Black','White'].map((colour,i)=>[colour,fn(i)]));
+const usePlacement=(p,variants)=>{
+ p.colourViews=variants;p.asset=variants.Black.asset;p.rect=variants.Black.rect;p.views=variants.Black.views;
+ p.planned=false;p.fullCollection=false;p.referenceColour=undefined;p.useArtworkOnly=true;
+};
+for(const p of window.BW_PRODUCTS){
+ const heart=p.collection==='heart-angel',motif=heart?'Silver and crimson wings joined in a heart.':'Separate silver feathered angel and crimson angular devil wings.';
+ if(p.category==='kids'){
+  const tracks=p.id.endsWith('tracksuit'),col=(tracks?0:2)+(heart?0:1);
+  usePlacement(p,variantPair(i=>placementSheet('kids-wings-v2',wideX,wideY,col,i)));
+  if(tracks){
+   p.wingChoice=true;p.wingOptions=legOptionNames;p.trouserFullSet=true;
+   p.trouserViews={
+    [legOptionNames[0]]:p.colourViews,[legOptionNames[1]]:variantPair(i=>placementSheet('kids-pocket-v2',wideX,wideY,col,i))
+   };
+   p.description='Matching zip hoodie and joggers. Large signature wings on the hoodie back, discreet BW halo logo on the chest. Choose large wings down the outer leg seams or plain joggers with a small wing emblem on a rear patch pocket. No front thigh wing emblem. '+motif+' Fit and artwork subject to sampling.';
+  }else{
+   p.description='Long-sleeved high-neck rashguard and matching swim shorts. Large signature wings across the top back, small BW chest logo, small emblem on a rear shorts pocket only. No wings on the front or across the shorts. '+motif+' Target UPF 50+ fabric; sun protection rating not yet tested or certified. Fit and fabric subject to sampling.';
+  }
+ }
+ if(p.category==='tracksuits'){
+  p.wingChoice=true;p.wingOptions=legOptionNames;
+  p.trouserViews=Object.fromEntries(legOptionNames.map((option,j)=>[option,variantPair(i=>placementSheet('jogger-options-v2',wideX,wideY,(heart?0:2)+(j===0?1:0),i))]));
+  p.description=p.description.replace(/chest and front pocket/gi,'chest and a small BW front logo').replace(/Signature wings follow the outer side seams of the joggers; BATTLES WITHIN lettering remains at the cuffs\./i,'Choose large wings wrapping down the outer leg seams or a single small wing emblem on a rear patch pocket. Front trouser panels remain plain except a discreet BW logo.');
+ }
+ if((p.category==='gym'&&p.fit==="Men's")||(p.category==='swim'&&p.fit==="Men's")){
+  const col=p.category==='gym'?(p.id.endsWith('tee-shorts')?0:1):p.id.includes('modest-men')?2:3;
+  usePlacement(p,variantPair(i=>placementSheet('mens-gym-swim-v2',menX,menY,col,(heart?0:2)+i)));
+  if(p.category==='gym'){
+   p.description=(col===0?'Fitted short sleeve training T-shirt':'Sleeveless fitted training vest')+' and matching knee-length training shorts. Large wings on the top back; discreet BW chest logo. Shorts have a single rear patch pocket with a small collection emblem and plain front panels except a small BW logo. '+motif+' Fabric and artwork subject to sampling.';
+  }else{
+   p.description=(col===2?'Long sleeve high-neck swim rashguard with large wings across the back and matching knee-length shorts.':'Knee-length swim trunks.')+' A single rear patch pocket carries a small collection-specific wing emblem. No large artwork on the shorts; clean front panels. '+motif+' Quick-dry swim fabric, fit and specifications subject to sampling.';
+  }
+ }
+}
+
+window.BW_ASSET_WIDTHS['womens-swim-v2']=1159;
+for(const p of window.BW_PRODUCTS.filter(p=>p.category==='swim'&&p.fit==="Women's")){
+ const heart=p.collection==='heart-angel',col=p.id.includes('bikini')?0:p.id.includes('modest-women')?2:1;
+ usePlacement(p,variantPair(i=>placementSheet('womens-swim-v2',[0,367,706,1159],[0,339,679,1018,1358],col,(heart?0:2)+i)));
+ const motif=heart?'Heart Angel silver and crimson heart-wing emblem.':'Fallen Angel silver feather and crimson devil-wing emblem.';
+ p.description=(col===0?'Sporty bikini with small BW chest script and a small collection emblem at the centre back of the bikini bottoms, just below the waistband. No broad wings or side graphics.':col===1?'Sporty one-piece swimsuit with small BW chest logo and a discreet collection emblem centred on the upper back. No large lower-back artwork.':'Long-sleeved modest swim tunic, full-length swim leggings and matching hood. Large collection wings across the back of the tunic; small emblem centred on rear leggings waistband.')+' '+motif+' Quick-dry fabric, fit and specifications subject to sampling.';
+}
