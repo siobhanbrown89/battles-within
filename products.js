@@ -364,3 +364,11 @@ for(const p of window.BW_PRODUCTS.filter(p=>p.category==='swim')){
  p.description=['Swim trunks with branded waistband and discreet script monogram.','Two-piece sporty bikini with branded underbust and waistband.','Sporty one-piece swimsuit with contrast seam piping and a discreet chest monogram.','Long-sleeve fitted rashguard with matching long swim shorts for greater coverage.','Long-sleeve swim tunic, full-length leggings and matching swim hood for full coverage.'][i]+' '+(p.collection==='heart-angel'?'Silver and crimson wings joined in a heart on the back.':'Separate silver feather and crimson angular wings on the back.')+' Quick-dry swim fabric proposed; composition, fit and any sun-protection rating subject to sampling and testing.';
  p.wingChoice=false;p.launch='coming';
 }
+
+/* Mini Battles: child-specific pre-order interest, no adult imagery substituted. */
+window.BW_CATEGORIES.splice(window.BW_CATEGORIES.findIndex(c=>c[0]==='accessories'),0,['kids','Mini Battles · Kids']);
+for(const collection of ['heart-angel','fallen-angel']){
+ const wing=collection==='heart-angel'?'Silver and crimson wings joined in a heart.':'Separate silver angel and crimson devil wings.';
+ const common={collection,category:'kids',fit:'Unisex',colours:['Black','White'],sizes:['3–4 years','5–6 years','7–8 years','9–10 years','11–12 years','13–14 years'],launch:'preorder',planned:true,defaultColour:'Black'};
+ window.BW_PRODUCTS.push({...common,id:collection+'-kids-tracksuit',name:'Kids’ Unisex Tracksuit',price:44.99,description:'Matching hoodie and joggers with discreet BW halo emblem and signature wings on the back and legs. '+wing+' Child-specific fit and artwork subject to sampling.'},{...common,id:collection+'-kids-swimsuit',name:'Kids’ Unisex UV Swim Costume',price:29.99,description:'Long-sleeved full-coverage swimming costume with discreet BW halo emblem and signature back wings. '+wing+' Target UPF 50+ fabric; sun protection rating is not yet tested or certified. Final fit and fabric subject to sampling.'});
+}
